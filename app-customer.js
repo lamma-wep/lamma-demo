@@ -13030,7 +13030,7 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     if (demoCodes[r.id]) r.code = demoCodes[r.id];
   });
   var FEATS = [["book", "\u{1F4C5}", "\u062D\u062C\u0632 \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A"], ["delivery", "\u{1F6F5}", "\u0627\u0644\u062A\u0648\u0635\u064A\u0644"], ["cams", "\u{1F4F9}", "\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627\u062A"], ["ratings", "\u2B50", "\u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A"], ["invoices", "\u{1F9FE}", "\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631"], ["waste", "\u{1F5D1}\uFE0F", "\u0627\u0644\u0647\u0627\u0644\u0643"], ["inv", "\u{1F4E6}", "\u0627\u0644\u0645\u062E\u0632\u0648\u0646"], ["svc", "\u2728", "\u062E\u062F\u0645\u0629 \u0627\u0644\u0645\u0646\u064A\u0648 \u0627\u0644\u0627\u062D\u062A\u0631\u0627\u0641\u064A"], ["offers", "\u{1F381}", "\u0627\u0644\u0639\u0631\u0648\u0636"], ["budget", "\u{1F4B0}", "\u0627\u0644\u0637\u0644\u0628 \u0628\u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629"], ["ai", "\u{1F916}", "\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u064A"]];
-  var DUTIES = ["kitchen", "cashier", "waiter", "inventory", "floor"];
+  var DUTIES = ["kitchen", "cashier", "waiter", "inventory", "floor", "chef", "grill", "shawarma", "pizza", "fryer", "pastry", "prep", "host", "runner", "busser", "dcoord", "driver", "store", "purch", "acct", "mkt", "cs", "dish", "clean", "sec"];
   var permStore = { m: {} };
   var permOf = (rid) => permStore.m[rid] ?? { active: true, staffMax: restaurants.find((x2) => x2.id === rid)?.custom ? 5 : 10, off: [], duties: DUTIES, branches: (branchStore[rid]?.length ?? 0) > 0, brMax: 5, ...{} };
   var brReqStore = {};
@@ -13122,7 +13122,21 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
     c: { from: "13:00", to: "02:00", allDay: false, off: 2 },
     cf: { from: "08:00", to: "02:00", allDay: false, off: -1 }
   };
-  var hoursOf = (rid) => hoursStore[rid] ?? { from: "10:00", to: "23:00", allDay: false, off: -1 };
+  var whStore = { m: {} };
+  var brSelD = {};
+  var whKey = (rid, br2) => br2 ? rid + ":" + br2 : rid;
+  var whOf = (rid, br2) => whStore.m[whKey(rid, br2)] ?? (br2 ? whStore.m[rid] : void 0);
+  var baseHours = (rid) => hoursStore[rid] ?? { from: "10:00", to: "23:00", allDay: false, off: -1 };
+  var hoursOf = (rid) => {
+    const w2 = whOf(rid, brSelD[rid]);
+    const b = baseHours(rid);
+    if (!w2) return b;
+    const day = (/* @__PURE__ */ new Date()).getDay();
+    const d = w2[day];
+    if (!d) return b;
+    if (!d.on) return { from: b.from, to: b.to, allDay: false, off: day };
+    return { from: d.from, to: d.to, allDay: false, off: -1 };
+  };
   var dayNames = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
   var mins = (t) => {
     const [a, b] = t.split(":").map(Number);
@@ -13245,11 +13259,56 @@ Please change the parent <Route path="${parentPath}"> to <Route path="${parentPa
   };
   var findRest = (q3) => restaurants.find((r) => live(r.id) && q3.includes(norm(r.name))) ?? restaurants.find((r) => live(r.id) && norm(r.kind).split(" ").some((w2) => w2.length > 2 && q3.includes(w2)));
   var DIET = { diet: ["\u062F\u0627\u064A\u062A", "\u0631\u062C\u064A\u0645", "\u062E\u0641\u064A\u0641", "\u0633\u0639\u0631\u0627\u062A", "diet", "light", "low cal", "healthy", "\u0635\u062D\u064A", "\u0647\u064A\u0644\u062B\u064A"], protein: ["\u0628\u0631\u0648\u062A\u064A\u0646", "\u062C\u064A\u0645", "\u0639\u0636\u0644", "protein", "gym"], veg: ["\u0646\u0628\u0627\u062A\u064A", "\u0635\u0644\u0645\u0629", "vegetarian", "vegan", "veg"] };
+  var PICK_CHIP = "\u062A\u062D\u0628 \u0623\u062E\u062A\u0627\u0631\u0644\u0643 \u0648\u062C\u0628\u0629 \u0639\u0644\u0649 \u0630\u0648\u0642\u064A\u061F";
+  var TASTE = [["\u0645\u0634\u0648\u064A\u0627\u062A", "\u0630\u0648\u0642\u064A \u0645\u0634\u0648\u064A\u0627\u062A", /كباب|مشوي|كفتة|طاجن|لحمة/], ["\u0641\u0631\u0627\u062E", "\u0630\u0648\u0642\u064A \u0641\u0631\u0627\u062E", /فراخ|بروستد|ستربس|كرانشي|دجاج/], ["\u0633\u0645\u0643", "\u0630\u0648\u0642\u064A \u0633\u0645\u0643", /سمك|جمبري|بلطي|كالاماري|صيادية|سلمون/], ["\u0643\u0634\u0631\u064A \u0648\u0646\u0628\u0627\u062A\u064A", "\u0630\u0648\u0642\u064A \u0643\u0634\u0631\u064A \u0648\u0646\u0628\u0627\u062A\u064A", /كشري|سلطة|بول فول|مكرونة/], ["\u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629", "\u0630\u0648\u0642\u064A \u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629", /كيك|بلبن|كرواسون|حلو/]];
+  var pickState = { last: "", n: 0 };
+  var pickChips = ["\u0627\u062E\u062A\u0627\u0631\u0644\u064A \u0648\u062C\u0628\u0629 \u062A\u0627\u0646\u064A\u0629 \u0639\u0644\u0649 \u0630\u0648\u0642\u064A", "\u0625\u064A\u0647 \u0627\u0644\u0639\u0631\u0648\u0636\u061F", "\u0639\u0627\u064A\u0632 \u062D\u0627\u062C\u0629 \u062F\u0627\u064A\u062A"];
+  function pickMeal(q3, hist) {
+    const L2 = dishes.filter((d) => live(d.r) && openState(d.r).open);
+    const past = hist.map((n) => dishes.find((d) => n.indexOf(d.name) === 0)).filter(Boolean);
+    const tasteHit = TASTE.find((t) => q3.includes(norm(t[0])) || q3.includes(norm(t[1])));
+    if (!past.length && !tasteHit) return { text: "\u0644\u0633\u0647 \u0645\u0627\u0639\u0646\u062F\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0644\u064A\u0643 \u0623\u0639\u0631\u0641 \u0645\u0646\u0647\u0627 \u0630\u0648\u0642\u0643. \u0642\u0648\u0644\u064A \u0628\u062A\u0645\u064A\u0644 \u0644\u0625\u064A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647 \u0648\u0623\u0646\u0627 \u0623\u062E\u062A\u0627\u0631\u0644\u0643 \u0648\u062C\u0628\u0629 \u0643\u0627\u0645\u0644\u0629:", chips: TASTE.map((t) => t[1]) };
+    if (!L2.length) return { text: "\u0645\u0641\u064A\u0634 \u0645\u0637\u0639\u0645 \u0645\u0641\u062A\u0648\u062D \u062F\u0644\u0648\u0642\u062A\u064A \u0623\u062E\u062A\u0627\u0631\u0644\u0643 \u0645\u0646\u0647. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629." };
+    const tagC = {}, restC = {};
+    past.forEach((d) => {
+      d.tags.forEach((t) => {
+        tagC[t] = (tagC[t] ?? 0) + 1;
+      });
+      restC[d.r] = (restC[d.r] ?? 0) + 1;
+    });
+    const avg = past.length ? past.reduce((t, d) => t + d.price, 0) / past.length : 0;
+    const sweet = tasteHit?.[0] === "\u062D\u0627\u062C\u0629 \u062D\u0644\u0648\u0629";
+    let pool = L2.filter((d) => (sweet ? d.cat === "side" && /كيك|بلبن|كرواسون/.test(d.name) : d.cat === "main") && d.id !== pickState.last);
+    if (tasteHit && !sweet) {
+      const f2 = pool.filter((d) => tasteHit[2].test(d.name) || tasteHit[0] === "\u0643\u0634\u0631\u064A \u0648\u0646\u0628\u0627\u062A\u064A" && d.tags.indexOf("\u0646\u0628\u0627\u062A\u064A") >= 0);
+      if (f2.length) pool = f2;
+    }
+    if (!pool.length) pool = L2.filter((d) => d.cat === "main");
+    const score = (d) => d.tags.reduce((t, g) => t + 2 * (tagC[g] ?? 0), 0) + (restC[d.r] ?? 0) + (avg ? Math.max(0, 1 - Math.abs(d.price - avg) / avg) : 0) + (restaurants.find((r) => r.id === d.r)?.rating ?? 4) / 5 + (pickState.n * 7 + d.id.length * 3 + d.price) % 5 / 10;
+    const best = pool.slice().sort((a, b) => score(b) - score(a))[0];
+    if (!best) return { text: "\u0645\u0634 \u0644\u0627\u0642\u064A \u0648\u062C\u0628\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u062F\u0644\u0648\u0642\u062A\u064A." };
+    pickState.last = best.id;
+    pickState.n++;
+    const rr2 = restaurants.find((r) => r.id === best.r);
+    const same = L2.filter((d) => d.r === best.r && d.id !== best.id);
+    const side = sweet ? void 0 : same.filter((d) => d.cat === "side").sort((a, b) => a.price - b.price)[0];
+    const drink = same.filter((d) => d.cat === "drink" && (!sweet || /قهوة|لاتيه|كابتشينو|شاي|إسبريسو/.test(d.name) || true)).sort((a, b) => sweet ? b.price - a.price : a.price - b.price)[0];
+    const items = [best, side, drink].filter(Boolean);
+    const total = items.reduce((t, d) => t + d.price, 0);
+    const topTags = Object.keys(tagC).sort((a, b) => tagC[b] - tagC[a]).slice(0, 2);
+    const why = past.length ? `\u0639\u0644\u0649 \u062D\u0633\u0628 \u0637\u0644\u0628\u0627\u062A\u0643 \u0642\u0628\u0644 \u0643\u062F\u0647 (${Array.from(new Set(past.map((d) => d.name))).slice(0, 3).join("\u060C ")})${topTags.length ? " \u0648\u0625\u0646\u0643 \u0628\u062A\u0645\u064A\u0644 \u0644\u0623\u0643\u0644 " + topTags.join(" \u0648") : ""}${restC[best.r] ? "\u060C \u0648\u0625\u0646\u0643 \u0637\u0644\u0628\u062A \u0645\u0646 " + rr2.name + " \u0642\u0628\u0644 \u0643\u062F\u0647" : ""}.` : `\u0639\u0644\u0649 \u062D\u0633\u0628 \u0627\u0644\u0644\u064A \u0627\u062E\u062A\u0631\u062A\u0647 (${tasteHit[0]}).`;
+    return { text: `\u0627\u062E\u062A\u0631\u062A\u0644\u0643 ${best.emoji} ${best.name} \u0645\u0646 ${rr2.name} (${egp(best.price)}).
+${why}${side ? `
+\u0645\u0639\u0627\u0647\u0627 ${side.emoji} ${side.name} (${egp(side.price)})` : ""}${drink ? `
+\u0648\u0628\u0640 ${drink.emoji} ${drink.name} (${egp(drink.price)})` : ""}
+\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A ${egp(total)} (\u0642\u0628\u0644 \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644). \u062F\u0648\u0633 \u0639\u0644\u0649 \u2795 \u0639\u0644\u0634\u0627\u0646 \u062A\u0636\u064A\u0641\u0647\u0627\u060C \u0623\u0648 \u0627\u0637\u0644\u0628 \u0648\u062C\u0628\u0629 \u062A\u0627\u0646\u064A\u0629.`, ids: items.map((d) => d.id), chips: pickChips };
+  }
   function customerReply(raw, ctx) {
     const q3 = norm(raw);
     if (!q3) return { text: "\u0627\u0643\u062A\u0628 \u0633\u0624\u0627\u0644\u0643 \u0648\u0623\u0646\u0627 \u0623\u0633\u0627\u0639\u062F\u0643." };
     const chips = ["\u0631\u0634\u062D\u0644\u064A \u0623\u0643\u0644 \u0628\u0645\u064A\u0632\u0627\u0646\u064A\u0629 200 \u062C\u0646\u064A\u0647", "\u0639\u0627\u064A\u0632 \u062D\u0627\u062C\u0629 \u062F\u0627\u064A\u062A", "\u0625\u064A\u0647 \u0627\u0644\u0639\u0631\u0648\u0636\u061F", "\u0645\u064A\u0646 \u0645\u0641\u062A\u0648\u062D \u062F\u0644\u0648\u0642\u062A\u064A\u061F", "\u0637\u0644\u0628\u064A \u0641\u064A\u0646\u061F"];
     if (has(q3, ["\u0645\u0631\u062D\u0628\u0627", "\u0627\u0647\u0644\u0627", "\u0627\u0644\u0633\u0644\u0627\u0645", "\u0647\u0627\u064A", "hello", "hi", "\u0635\u0628\u0627\u062D", "\u0645\u0633\u0627\u0621"]) && q3.split(" ").length <= 3) return { text: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643! \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629. \u0623\u0642\u062F\u0631 \u0623\u0631\u0634\u062D\u0644\u0643 \u0623\u0643\u0644 \u0639\u0644\u0649 \u062D\u0633\u0628 \u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643 \u0648\u0630\u0648\u0642\u0643 \u0648\u0646\u0638\u0627\u0645\u0643 \u0627\u0644\u063A\u0630\u0627\u0626\u064A\u060C \u0648\u0623\u062C\u0627\u0648\u0628 \u0639\u0646 \u0627\u0644\u0623\u0637\u0628\u0627\u0642 \u0648\u0627\u0644\u0639\u0631\u0648\u0636 \u0648\u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0648\u0637\u0644\u0628\u0643.", chips };
+    if (has(q3, ["\u0639\u0644\u0649 \u0630\u0648\u0642\u064A", "\u0627\u062E\u062A\u0627\u0631\u0644\u064A", "\u0627\u062E\u062A\u0627\u0631\u0644\u0643", "\u0627\u062E\u062A\u0627\u0631 \u0644\u064A", "\u0627\u062E\u062A\u0631 \u0644\u064A", "\u0627\u062E\u062A\u0627\u0631\u0644\u0649", "\u0630\u0648\u0642\u064A", "pick for me", "choose for me", "surprise me"])) return pickMeal(q3, ctx.hist ?? []);
     if (has(q3, ["\u0637\u0644\u0628\u064A", "\u0627\u0648\u0631\u062F\u0631", "\u0637\u0644\u0628\u064A\u062A\u064A", "\u0641\u064A\u0646 \u0637\u0644\u0628", "track", "my order", "order status", "where is my"])) {
       const o = ctx.lastOrder;
       if (!o) return { text: "\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0644\u0633\u0647. \u0627\u062E\u062A\u0627\u0631 \u0645\u0637\u0639\u0645 \u0648\u0627\u0637\u0644\u0628\u060C \u0648\u0623\u0646\u0627 \u0623\u062A\u0627\u0628\u0639\u0647 \u0645\u0639\u0627\u0643." };
@@ -15135,6 +15194,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
   // src/extra.tsx
   var import_react33 = __toESM(require_react());
   var import_jsx_runtime28 = __toESM(require_jsx_runtime());
+  var xFix = (v) => ({ ...seedX(), ...v ?? {} });
   var seedX = () => ({
     contracts: [{ id: "c1", n: 3001, r: "g", org: "\u0634\u0631\u0643\u0629 \u0627\u0644\u0646\u064A\u0644 \u0644\u0644\u0645\u0642\u0627\u0648\u0644\u0627\u062A", contact: "\u0623. \u0647\u0634\u0627\u0645", phone: "01000112233", kind: "company", items: "\u0643\u0628\u0627\u0628 \u0645\u0634\u0643\u0644 + \u0631\u0632 + \u0633\u0644\u0637\u0629", qty: 60, date: "2026-12-03", time: "13:00", notes: "\u0645\u0624\u062A\u0645\u0631 \u0641\u064A \u0645\u0642\u0631 \u0627\u0644\u0634\u0631\u0643\u0629\u060C \u0639\u0627\u064A\u0632\u064A\u0646 \u0627\u0644\u062A\u0633\u0644\u064A\u0645 12:30", status: "new", ts: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647 \xB7 2:10 \u0645" }],
     complaints: [{ id: "k1", n: 7001, r: "g", order: 1001, cat: "\u062A\u0623\u062E\u064A\u0631", text: "\u0627\u0644\u0637\u0644\u0628 \u0627\u062A\u0623\u062E\u0631 \u0662\u0660 \u062F\u0642\u064A\u0642\u0629 \u0639\u0646 \u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u0643\u062A\u0648\u0628.", ts: "\u0627\u0645\u0628\u0627\u0631\u062D \xB7 9:40 \u0645", status: "progress" }],
@@ -15152,7 +15212,12 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     outOf: [],
     calls: [],
     sched: "",
-    gift: []
+    gift: [],
+    wait: {},
+    logins: [],
+    wh: {},
+    waAll: false,
+    usage: []
   });
   var freeOver = (r) => 100 + r.fee * 5;
   var remainOf = (d, stock) => {
@@ -15273,7 +15338,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "rs-mut", children: heard ? `\u0633\u0645\u0639\u062A: "${heard}"` : "\u0642\u0648\u0644 \u0637\u0644\u0628\u0643 \u0648\u0623\u0646\u0627 \u0623\u0641\u0647\u0645\u0647" })
     ] });
   }
-  var defFilt = () => ({ area: "", price: "", rating: 0, openNow: false });
+  var defFilt = () => ({ area: "", price: "", rating: 0, openNow: false, kind: "", offers: false, book: false, healthy: false, fast: false, free: false });
   function applyFilt(list, f2) {
     return list.filter((r) => {
       if (f2.openNow && !openState(r.id).open) return false;
@@ -15282,34 +15347,77 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       if (f2.price === "mid" && (r.fee <= 10 || r.fee > 20)) return false;
       if (f2.price === "high" && r.fee <= 20) return false;
       if (f2.area && (r.area ?? "\u0633\u0648\u0647\u0627\u062C") !== f2.area) return false;
+      if (f2.kind && r.kind !== f2.kind) return false;
+      if (f2.offers && !offers.some((o) => o.r === r.id)) return false;
+      if (f2.book && !bookOn(r.id)) return false;
+      if (f2.healthy && !(r.kind === "\u0647\u064A\u0644\u062B\u064A" || dishes.some((d) => d.r === r.id && d.tags.indexOf("\u062F\u0627\u064A\u062A") >= 0))) return false;
+      if (f2.fast && r.eta > 25) return false;
+      if (f2.free && r.fee > 10) return false;
       return true;
     });
   }
   function FilterBar({ f: f2, setF, count }) {
-    const [open, setOpen] = (0, import_react33.useState)(false);
-    const areas = Array.from(new Set(restaurants.filter((r) => live(r.id)).map((r) => r.area ?? "\u0633\u0648\u0647\u0627\u062C")));
+    const [open, setOpen] = (0, import_react33.useState)("");
+    const live0 = restaurants.filter((r) => live(r.id));
+    const areas = Array.from(new Set(live0.map((r) => r.area ?? "\u0633\u0648\u0647\u0627\u062C")));
+    const kindsL = Array.from(new Set(live0.map((r) => r.kind)));
+    const nOn = [f2.openNow, !!f2.rating, !!f2.price, !!f2.area, !!f2.kind, f2.offers, f2.book, f2.healthy, f2.fast, f2.free].filter(Boolean).length;
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-filters", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.openNow ? "is-on" : "", onClick: () => setF({ ...f2, openNow: !f2.openNow }), children: "\u{1F7E2} \u0645\u0641\u062A\u0648\u062D \u062F\u0644\u0648\u0642\u062A\u064A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: f2.kind ? "is-on" : "", onClick: () => setOpen(open === "kind" ? "" : "kind"), children: [
+          "\u{1F37D}\uFE0F ",
+          f2.kind || "\u0646\u0648\u0639 \u0627\u0644\u0623\u0643\u0644"
+        ] }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.rating ? "is-on" : "", onClick: () => setF({ ...f2, rating: f2.rating ? 0 : 4.5 }), children: "\u2B50 4.5+" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.offers ? "is-on" : "", onClick: () => setF({ ...f2, offers: !f2.offers }), children: "\u{1F3F7}\uFE0F \u0639\u0631\u0648\u0636" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.fast ? "is-on" : "", onClick: () => setF({ ...f2, fast: !f2.fast }), children: "\u26A1 \u062A\u0648\u0635\u064A\u0644 \u0633\u0631\u064A\u0639" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.book ? "is-on" : "", onClick: () => setF({ ...f2, book: !f2.book }), children: "\u{1F4C5} \u0628\u064A\u0642\u0628\u0644 \u062D\u062C\u0632" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.healthy ? "is-on" : "", onClick: () => setF({ ...f2, healthy: !f2.healthy }), children: "\u{1F957} \u0635\u062D\u064A \u0648\u062F\u0627\u064A\u062A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.free ? "is-on" : "", onClick: () => setF({ ...f2, free: !f2.free }), children: "\u{1F6F5} \u0631\u0633\u0648\u0645 \u062A\u0648\u0635\u064A\u0644 \u0642\u0644\u064A\u0644\u0629" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: f2.price ? "is-on" : "", onClick: () => setF({ ...f2, price: f2.price === "cheap" ? "mid" : f2.price === "mid" ? "high" : f2.price === "high" ? "" : "cheap" }), children: [
           "\u{1F4B8} ",
           f2.price === "cheap" ? "\u062A\u0648\u0635\u064A\u0644 \u0644\u062D\u062F 10" : f2.price === "mid" ? "\u062A\u0648\u0635\u064A\u0644 10-20" : f2.price === "high" ? "\u062A\u0648\u0635\u064A\u0644 \u0623\u0639\u0644\u0649 \u0645\u0646 20" : "\u0627\u0644\u0633\u0639\u0631"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: f2.area ? "is-on" : "", onClick: () => setOpen(!open), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: f2.area ? "is-on" : "", onClick: () => setOpen(open === "area" ? "" : "area"), children: [
           "\u{1F4CD} ",
           f2.area || "\u0627\u0644\u0645\u0646\u0637\u0642\u0629"
+        ] }),
+        nOn > 0 && /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("button", { type: "button", className: "rs-fclear", onClick: () => {
+          setF(defFilt());
+          setOpen("");
+        }, children: [
+          "\u2715 \u0645\u0633\u062D (",
+          nOn,
+          ")"
         ] })
       ] }),
-      open && /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-filterpanel", children: [
+      open === "area" && /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-filterpanel", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-chips", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: !f2.area ? "is-on" : "", onClick: () => {
             setF({ ...f2, area: "" });
-            setOpen(false);
+            setOpen("");
           }, children: "\u0643\u0644 \u0627\u0644\u0645\u0646\u0627\u0637\u0642" }),
           areas.map((a) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.area === a ? "is-on" : "", onClick: () => {
             setF({ ...f2, area: a });
-            setOpen(false);
+            setOpen("");
+          }, children: a }, a))
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-mut", children: [
+          "\u0628\u064A\u0638\u0647\u0631 ",
+          count,
+          " \u0645\u0637\u0639\u0645 \u0628\u0627\u0644\u0641\u0644\u062A\u0631 \u0627\u0644\u062D\u0627\u0644\u064A."
+        ] })
+      ] }),
+      open === "kind" && /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-filterpanel", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-chips", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: !f2.kind ? "is-on" : "", onClick: () => {
+            setF({ ...f2, kind: "" });
+            setOpen("");
+          }, children: "\u0643\u0644 \u0627\u0644\u0623\u0646\u0648\u0627\u0639" }),
+          kindsL.map((a) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: f2.kind === a ? "is-on" : "", onClick: () => {
+            setF({ ...f2, kind: a });
+            setOpen("");
           }, children: a }, a))
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-mut", children: [
@@ -15614,13 +15722,13 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     const send2 = () => {
       const n = 7001 + x2.complaints.length;
       setX((s) => ({ ...s, complaints: [{ id: "k" + Date.now(), n, r: r.id, order: ord || void 0, cat, text: text.trim() || "(\u0645\u0646 \u063A\u064A\u0631 \u062A\u0641\u0627\u0635\u064A\u0644)", ts: "\u062F\u0644\u0648\u0642\u062A\u064A", status: "new" }, ...s.complaints] }));
-      setOk("\u2705 \u0648\u0635\u0644\u062A \u0627\u0644\u0634\u0643\u0648\u0649 \u0644\u0644\u0645\u0637\u0639\u0645 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0645\u0629. \u0647\u064A\u062A\u0648\u0627\u0635\u0644\u0648\u0627 \u0645\u0639\u0627\u0643.");
+      setOk("\u2705 \u0648\u0635\u0644\u062A \u0627\u0644\u0634\u0643\u0648\u0649 \u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0637\u0639\u0645. \u0647\u064A\u062A\u0648\u0627\u0635\u0644\u0648\u0627 \u0645\u0639\u0627\u0643.");
       setText("");
     };
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-card", children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h2", { className: "rs-h", children: "\u{1F4E3} \u0634\u0643\u0648\u0649" }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-cbox", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0634\u0643\u0648\u0649 \u0628\u062A\u0631\u0648\u062D \u0644\u0644\u0645\u0637\u0639\u0645 \u0648\u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0639 \u0628\u0639\u0636\u060C \u0648\u0628\u062A\u062A\u0633\u062C\u0644 \u0628\u0631\u0642\u0645 \u0645\u062A\u0627\u0628\u0639\u0629." }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0634\u0643\u0648\u0649 \u0628\u062A\u0648\u0635\u0644 \u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0637\u0639\u0645\u060C \u0648\u0628\u062A\u062A\u0633\u062C\u0644 \u0628\u0631\u0642\u0645 \u0645\u062A\u0627\u0628\u0639\u0629." }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "rs-chips", children: cats.map((c) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: cat === c ? "is-on" : "", onClick: () => setCat(c), children: c }, c)) }),
         mine.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { className: "rs-field", children: [
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "rs-mut", children: "\u0645\u0631\u062A\u0628\u0637\u0629 \u0628\u0637\u0644\u0628 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
@@ -15662,17 +15770,27 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       ] }, c.id))
     ] });
   }
-  function WaitBox({ r, x: x2, setX, user }) {
+  var waitKey = (rid, br2) => br2 ? rid + ":" + br2 : rid;
+  var tablesFull = (orders, rid, br2) => {
+    const ts2 = tablesOf(rid);
+    if (!ts2.length) return false;
+    return ts2.every((t) => orders.some((o) => o.r === rid && o.type === "dine" && !o.left && o.detail === "\u0637\u0627\u0648\u0644\u0629 " + t && (!br2 || !o.br || o.br === br2)));
+  };
+  function WaitBox({ r, x: x2, setX, user, br: br2, reason }) {
     const [party, setParty] = (0, import_react33.useState)(2);
-    const mine = x2.waits.filter((w2) => w2.r === r.id && w2.name === (user?.name ?? ""));
-    const queue = x2.waits.filter((w2) => w2.r === r.id && w2.status === "waiting");
+    const mine = x2.waits.filter((w2) => w2.r === r.id && (w2.br ?? "") === (br2 ?? "") && w2.name === (user?.name ?? "") && w2.status !== "seated");
+    const queue = x2.waits.filter((w2) => w2.r === r.id && (w2.br ?? "") === (br2 ?? "") && w2.status === "waiting");
     const join = () => {
       const n = 9001 + x2.waits.length;
-      setX((s) => ({ ...s, waits: [...s.waits, { id: "w" + Date.now(), n, r: r.id, name: user?.name ?? "\u0639\u0645\u064A\u0644", party, ts: "\u062F\u0644\u0648\u0642\u062A\u064A", status: "waiting" }] }));
+      setX((s) => ({ ...s, waits: [...s.waits, { id: "w" + Date.now(), n, r: r.id, br: br2, name: user?.name ?? "\u0639\u0645\u064A\u0644", party, ts: "\u062F\u0644\u0648\u0642\u062A\u064A", status: "waiting", why: reason }], acts: [{ id: "a" + Date.now(), r: r.id, who: user?.name ?? "\u0639\u0645\u064A\u0644", what: `\u0627\u0646\u0636\u0645 \u0644\u0642\u0627\u064A\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 (${party} \u0623\u0634\u062E\u0627\u0635) \xB7 ${reason === "full" ? "\u0643\u0644 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0627\u062A \u0645\u0645\u062A\u0644\u0626\u0629" : "\u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0632\u062F\u062D\u0645"}`, ts: "\u062F\u0644\u0648\u0642\u062A\u064A" }, ...s.acts] }));
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-card", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h2", { className: "rs-h", children: "\u23F3 \u0642\u0627\u064A\u0645\u0629 \u0627\u0646\u062A\u0638\u0627\u0631" }),
-      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0632\u062F\u062D\u0645\u061F \u062E\u062F \u0631\u0642\u0645 \u0641\u064A \u0627\u0644\u0642\u0627\u064A\u0645\u0629\u060C \u0648\u0647\u0646\u0628\u0639\u062A\u0644\u0643 \u062A\u0646\u0628\u064A\u0647 \u0623\u0648\u0644 \u0645\u0627 \u062F\u0648\u0631\u0643 \u064A\u062C\u064A. \u0645\u0641\u064A\u0634 \u0639\u0631\u0628\u0648\u0646." }),
+    return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-card rs-waitbox", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("h2", { className: "rs-h", children: "\u23F3 \u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0632\u062F\u062D\u0645 \u062F\u0644\u0648\u0642\u062A\u064A" }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-mut", children: [
+        reason === "full" ? "\u0643\u0644 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0627\u062A \u0645\u0645\u062A\u0644\u0626\u0629 \u062D\u0627\u0644\u064A\u064B\u0627." : "\u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u0641\u0639\u0651\u0644\u062A \u0648\u0636\u0639 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631.",
+        " \u0645\u0634 \u0647\u064A\u0646\u0641\u0639 \u0646\u0642\u0639\u062F\u0643 \u0623\u0648 \u0646\u062D\u062C\u0632\u0644\u0643 \u062A\u0631\u0627\u0628\u064A\u0632\u0629 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0644\u0643\u0646 \u062A\u0642\u062F\u0631 \u062A\u0627\u062E\u062F \u0631\u0642\u0645 \u0641\u064A \u0642\u0627\u064A\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 \u0648\u0647\u0646\u0628\u0639\u062A\u0644\u0643 \u062A\u0646\u0628\u064A\u0647 \u0623\u0648\u0644 \u0645\u0627 \u062F\u0648\u0631\u0643 \u064A\u062C\u064A. \u0645\u0641\u064A\u0634 \u0639\u0631\u0628\u0648\u0646. ",
+        reason === "busy" ? "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A." : ""
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-row", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: "\u0639\u062F\u062F \u0627\u0644\u0623\u0634\u062E\u0627\u0635" }),
         /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "rs-step", children: [
@@ -15681,7 +15799,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
           /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", onClick: () => setParty(Math.min(20, party + 1)), children: "+" })
         ] })
       ] }),
-      mine.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "rs-main", onClick: join, children: "\u062E\u062F \u0631\u0642\u0645 \u0641\u064A \u0627\u0644\u0642\u0627\u064A\u0645\u0629" }) : mine.map((w2) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: w2.status === "called" ? "rs-ok" : "rs-warn", style: { marginTop: 8 }, children: w2.status === "called" ? `\u{1F514} \u062F\u0648\u0631\u0643! \u0642\u0648\u0644 \u0644\u0644\u0633\u062A\u0627\u0641 \u0631\u0642\u0645 ${w2.n} (${w2.party} \u0623\u0634\u062E\u0627\u0635).` : w2.status === "seated" ? `\u0627\u062A\u0642\u0639\u062F\u062A. \u0628\u0627\u0644\u0647\u0646\u0627 \u0648\u0627\u0644\u0634\u0641\u0627.` : `\u0631\u0642\u0645\u0643 ${w2.n} \xB7 \u0642\u062F\u0627\u0645\u0643 ${Math.max(0, queue.findIndex((q3) => q3.id === w2.id))} \u0641\u064A \u0627\u0644\u0642\u0627\u064A\u0645\u0629 \xB7 ${w2.party} \u0623\u0634\u062E\u0627\u0635` }, w2.id))
+      mine.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "rs-main", onClick: join, children: "\u0633\u062C\u0651\u0644\u0646\u064A \u0641\u064A \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631" }) : mine.map((w2) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: w2.status === "called" ? "rs-ok" : "rs-warn", style: { marginTop: 8 }, children: w2.status === "called" ? `\u{1F514} \u062F\u0648\u0631\u0643! \u0642\u0648\u0644 \u0644\u0644\u0633\u062A\u0627\u0641 \u0631\u0642\u0645 ${w2.n} (${w2.party} \u0623\u0634\u062E\u0627\u0635).` : `\u0631\u0642\u0645\u0643 ${w2.n} \xB7 \u0642\u062F\u0627\u0645\u0643 ${Math.max(0, queue.findIndex((q3) => q3.id === w2.id))} \u0641\u064A \u0627\u0644\u0642\u0627\u064A\u0645\u0629 \xB7 ${w2.party} \u0623\u0634\u062E\u0627\u0635` }, w2.id))
     ] });
   }
   function CouponBox({ coupons, rid, sub, applied, setApplied }) {
@@ -15809,19 +15927,142 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       ] }, n.id))
     ] });
   }
+  var durText = (m) => {
+    const h2 = Math.floor(m / 60), mm = m % 60;
+    return h2 && mm ? `${h2 === 1 ? "\u0633\u0627\u0639\u0629" : h2 === 2 ? "\u0633\u0627\u0639\u062A\u064A\u0646" : h2 + " \u0633\u0627\u0639\u0627\u062A"} \u0648${mm} \u062F\u0642\u064A\u0642\u0629` : h2 ? h2 === 1 ? "\u0633\u0627\u0639\u0629" : h2 === 2 ? "\u0633\u0627\u0639\u062A\u064A\u0646" : h2 + " \u0633\u0627\u0639\u0627\u062A" : `${mm} \u062F\u0642\u064A\u0642\u0629`;
+  };
   function SchedPicker({ value, setValue }) {
-    const times = ["12:00", "13:00", "14:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
+    const [h0, m0] = value ? value.split(":").map(Number) : [(/* @__PURE__ */ new Date()).getHours(), 0];
+    const ap = h0 >= 12 ? "\u0645" : "\u0635";
+    const h12 = h0 % 12 || 12;
+    const set = (h2, m, a) => {
+      const hh = h2 % 12 + (a === "\u0645" ? 12 : 0);
+      setValue(`${String(hh).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+    };
+    let after = 0, nextDay = false;
+    if (value) {
+      const n = /* @__PURE__ */ new Date();
+      const nm = n.getHours() * 60 + n.getMinutes();
+      let d = h0 * 60 + m0 - nm;
+      if (d <= 0) {
+        d += 1440;
+        nextDay = true;
+      }
+      after = d;
+    }
     return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { children: [
       /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "rs-mut", style: { fontWeight: 700 }, children: "\u23F0 \u0627\u0637\u0644\u0628 \u062F\u0644\u0648\u0642\u062A\u064A \u0648\u0627\u0633\u062A\u0644\u0645 \u0627\u0644\u0633\u0627\u0639\u0629 \u0643\u0627\u0645\u061F (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
       /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-chips", children: [
         /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: !value ? "is-on" : "", onClick: () => setValue(""), children: "\u062F\u0644\u0648\u0642\u062A\u064A" }),
-        times.map((t) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: value === t ? "is-on" : "", onClick: () => setValue(t), children: t12(t) }, t))
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: value ? "is-on" : "", onClick: () => {
+          const n = new Date(Date.now() + 60 * 6e4);
+          set(n.getHours() % 12 || 12, Math.ceil(n.getMinutes() / 5) * 5 % 60, n.getHours() >= 12 ? "\u0645" : "\u0635");
+        }, children: "\u23F0 \u062D\u062F\u062F \u0627\u0644\u0633\u0627\u0639\u0629 \u0648\u0627\u0644\u062F\u0642\u064A\u0642\u0629" })
       ] }),
-      value ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-ok", children: [
-        "\u0627\u0644\u0637\u0644\u0628 \u0645\u062C\u062F\u0648\u0644: \u0647\u064A\u062A\u062C\u0647\u0632 \u0648\u064A\u0628\u0642\u0649 \u062C\u0627\u0647\u0632 ",
-        t12(value),
-        "."
+      value ? /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-sched", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-sched-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "rs-mut", children: "\u0633\u0627\u0639\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("select", { value: h12, onChange: (e3) => set(Number(e3.target.value), m0, ap), children: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h2) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: h2, children: h2 }, h2)) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "rs-mut", children: "\u062F\u0642\u064A\u0642\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("select", { value: m0, onChange: (e3) => set(h12, Number(e3.target.value), ap), children: Array.from({ length: 12 }, (_2, i) => i * 5).map((m) => /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: m, children: String(m).padStart(2, "0") }, m)) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("label", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { className: "rs-mut", children: "\xA0" }),
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "rs-seg rs-seg2", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: ap === "\u0635" ? "is-on" : "", onClick: () => set(h12, m0, "\u0635"), children: "\u0635" }),
+              /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: ap === "\u0645" ? "is-on" : "", onClick: () => set(h12, m0, "\u0645"), children: "\u0645" })
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-ok", children: [
+          "\u0627\u0644\u0637\u0644\u0628 \u0647\u064A\u0628\u0642\u0649 \u062C\u0627\u0647\u0632 \u0627\u0644\u0633\u0627\u0639\u0629 ",
+          t12(value),
+          nextDay ? " \u0628\u0643\u0631\u0629" : "",
+          "\u060C \u064A\u0639\u0646\u064A \u0628\u0639\u062F ",
+          durText(after),
+          " \u0645\u0646 \u062F\u0644\u0648\u0642\u062A\u064A."
+        ] })
       ] }) : null
+    ] });
+  }
+  function SplitBill({ o }) {
+    const [open, setOpen] = (0, import_react33.useState)(false);
+    const [n, setN] = (0, import_react33.useState)(2);
+    const [mode, setMode] = (0, import_react33.useState)("even");
+    const [as2, setAs] = (0, import_react33.useState)({});
+    const itemsSum = o.lines.reduce((s, l2) => s + l2.p * l2.q, 0);
+    const extra = o.total - itemsSum;
+    const units = o.lines.flatMap((l2, i) => Array.from({ length: l2.q }, (_2, k3) => ({ key: i + "-" + k3, name: l2.n, p: l2.p })));
+    const shared = units.filter((u) => as2[u.key] == null).reduce((s, u) => s + u.p, 0);
+    const per = Array.from({ length: n }, (_2, i) => {
+      const mine = units.filter((u) => as2[u.key] === i).reduce((s, u) => s + u.p, 0);
+      return Math.round(mode === "even" ? o.total / n : mine + (shared + extra) / n);
+    });
+    const fix = per.reduce((s, v) => s + v, 0) - o.total;
+    if (fix !== 0) per[0] -= fix;
+    const extraLabel = o.type === "delivery" ? "\u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u0625\u0643\u0631\u0627\u0645\u064A\u0629" : "\u0627\u0644\u0625\u0643\u0631\u0627\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0645\u0627\u062A";
+    if (!open) return /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => setOpen(true), children: "\u{1F465} \u0642\u0633\u0651\u0645 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0639\u0644\u0649 \u0623\u0643\u062A\u0631 \u0645\u0646 \u0648\u0627\u062D\u062F" });
+    return /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-card rs-soft", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("b", { children: [
+          "\u{1F465} \u062A\u0642\u0633\u064A\u0645 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \xB7 ",
+          egp2(o.total)
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => setOpen(false), children: "\u0625\u063A\u0644\u0627\u0642" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-row", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("span", { children: "\u0639\u062F\u062F \u0627\u0644\u0623\u0634\u062E\u0627\u0635" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { className: "rs-step", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", onClick: () => setN(Math.max(2, n - 1)), children: "\u2212" }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("b", { children: n }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", onClick: () => setN(Math.min(10, n + 1)), children: "+" })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-chips", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: mode === "even" ? "is-on" : "", onClick: () => setMode("even"), children: "\u0628\u0627\u0644\u062A\u0633\u0627\u0648\u064A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("button", { type: "button", className: mode === "items" ? "is-on" : "", onClick: () => setMode("items"), children: "\u0643\u0644 \u0648\u0627\u062D\u062F \u0648\u0623\u0643\u0644\u0647" })
+      ] }),
+      mode === "items" && /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)(import_jsx_runtime28.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-mut", children: [
+          "\u0627\u062E\u062A\u0627\u0631 \u0644\u0643\u0644 \u0635\u0646\u0641 \u0645\u064A\u0646 \u0637\u0644\u0628\u0647. \u0627\u0644\u0644\u064A \u0645\u0634 \u0645\u062A\u062D\u062F\u062F \u0628\u064A\u062A\u0642\u0633\u0645 \u0639\u0644\u0649 \u0627\u0644\u0643\u0644. ",
+          extra !== 0 ? `${extraLabel} (${egp2(extra)}) \u0628\u062A\u062A\u0642\u0633\u0645 \u0628\u0627\u0644\u062A\u0633\u0627\u0648\u064A.` : ""
+        ] }),
+        units.map((u) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-row rs-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { children: [
+            u.name,
+            " \xB7 ",
+            egp2(u.p)
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("select", { value: as2[u.key] ?? "", onChange: (e3) => setAs((a) => {
+            const m = { ...a };
+            if (e3.target.value === "") delete m[u.key];
+            else m[u.key] = Number(e3.target.value);
+            return m;
+          }), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("option", { value: "", children: "\u0627\u0644\u0643\u0644" }),
+            per.map((_2, i) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("option", { value: i, children: [
+              "\u0634\u062E\u0635 ",
+              i + 1
+            ] }, i))
+          ] })
+        ] }, u.key))
+      ] }),
+      mode === "even" && o.type === "delivery" && /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0645\u0628\u0644\u063A \u0634\u0627\u0645\u0644 \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0645\u062A\u0642\u0633\u0645 \u0628\u0627\u0644\u062A\u0633\u0627\u0648\u064A." }),
+      per.map((v, i) => /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-row rs-line", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("span", { children: [
+          "\u{1F464} \u0634\u062E\u0635 ",
+          i + 1
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime28.jsx)("b", { children: egp2(v) })
+      ] }, i)),
+      /* @__PURE__ */ (0, import_jsx_runtime28.jsxs)("div", { className: "rs-mut", children: [
+        "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A ",
+        egp2(per.reduce((s, v) => s + v, 0)),
+        ". \u0627\u0644\u062A\u0642\u0633\u064A\u0645 \u0644\u0644\u062D\u0633\u0627\u0628 \u0628\u064A\u0646\u0643\u0645 \u0628\u0633\u060C \u0648\u0627\u0644\u062F\u0641\u0639 \u0628\u064A\u062A\u0645 \u0628\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0644\u064A \u0627\u062E\u062A\u0631\u062A\u0648\u0647\u0627 \u0644\u0644\u0637\u0644\u0628."
+      ] })
     ] });
   }
 
@@ -16380,70 +16621,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       ] }, c.code))
     ] });
   }
-  function ReportsPage({ r, ords, exps, week: week2 }) {
-    const mine = ords.filter((o) => o.r === r);
-    const counts = {};
-    mine.forEach((o) => o.lines.forEach((l2) => {
-      if (l2.p > 0) counts[l2.n] = (counts[l2.n] ?? 0) + l2.q;
-    }));
-    const top = Object.keys(counts).map((n) => [n, counts[n]]).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const hours = ["12", "13", "14", "15", "18", "19", "20", "21", "22"];
-    const peak = hours.map((h2, i) => ({ h: h2 + ":00", v: 12 + i * 7 % 19 }));
-    const mx = Math.max(1, ...peak.map((p) => p.v));
-    const rev = mine.reduce((s, o) => s + o.total, 0);
-    const exp = exps.filter((e3) => e3.r === r).reduce((s, e3) => s + e3.amt, 0);
-    const printRep = () => {
-      try {
-        window.print();
-      } catch {
-      }
-    };
-    return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h2", { className: "rs-h", children: "\u{1F4C8} \u062A\u0642\u0627\u0631\u064A\u0631 \u0627\u0644\u0645\u0637\u0639\u0645" }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-kpis", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { children: "\u0625\u064A\u0631\u0627\u062F \u0627\u0644\u064A\u0648\u0645" }),
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: rev.toLocaleString("en-US") })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { children: "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: exp.toLocaleString("en-US") })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-good", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { children: "\u0627\u0644\u0635\u0627\u0641\u064A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: (rev - exp).toLocaleString("en-US") })
-        ] })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h2", { className: "rs-h", children: "\u0627\u0644\u0623\u0643\u062B\u0631 \u0645\u0628\u064A\u0639\u064B\u0627" }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-card", children: [
-        top.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: "\u0645\u0641\u064A\u0634 \u0645\u0628\u064A\u0639\u0627\u062A \u0645\u0633\u062C\u0644\u0629 \u0644\u0633\u0647." }),
-        top.map(([n, q3], i) => /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-row rs-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("span", { children: [
-            i + 1,
-            ". ",
-            n
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: q3 })
-        ] }, n))
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h2", { className: "rs-h", children: "\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0628\u0627\u0644\u0633\u0627\u0639\u0629 (\u0630\u0631\u0648\u0629)" }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-card rs-bars", children: peak.map((p) => /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-bar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: p.v }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("i", { style: { height: `${p.v / mx * 100}px` } }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("span", { children: p.h })
-      ] }, p.h)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("h2", { className: "rs-h", children: "\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0634\u0647\u0631" }),
-      /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-mut", children: [
-          "\u0625\u064A\u0631\u0627\u062F \u0627\u0644\u0623\u0633\u0628\u0648\u0639: ",
-          week2.map((w2) => `${w2.d} ${w2.v}`).join(" \xB7 ")
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-row", children: /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("button", { type: "button", className: "rs-next", onClick: printRep, children: "\u{1F5A8}\uFE0F \u0627\u0637\u0628\u0639 / \u0627\u062D\u0641\u0638 PDF" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: "\u062F\u0647 \u062A\u0642\u0631\u064A\u0631 \u0645\u0628\u064A\u0639\u0627\u062A \u062F\u0627\u062E\u0644\u064A. \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0627\u0644\u0636\u0631\u064A\u0628\u064A\u0629 \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629 \u0628\u062A\u062D\u062A\u0627\u062C \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0636\u0631\u064A\u0628\u0629 \u0648\u0627\u0644\u062A\u0633\u062C\u064A\u0644\u060C \u0648\u062F\u064A \u0628\u062A\u062A\u0638\u0628\u0637 \u0641\u064A \u0627\u0644\u062A\u0646\u0641\u064A\u0630." })
-      ] })
-    ] });
-  }
-  function Insights({ r, ords, x: x2, setX, who }) {
+  function Insights({ r, ords, x: x2, setX, who, waste }) {
     const mine = ords.filter((o) => o.r === r);
     const mains = dishes.filter((d) => d.r === r && d.cat === "main");
     const sold = (name) => mine.reduce((s, o) => s + o.lines.filter((l2) => l2.n.indexOf(name) === 0).reduce((t, l2) => t + l2.q, 0), 0);
@@ -16473,6 +16651,76 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
         /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u0623\u062D\u0633\u0646 \u0648\u0642\u062A \u0644\u0644\u0639\u0631\u0636" }),
         /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0630\u0631\u0648\u0629 \u0668\u2013\u0661\u0660 \u0645\u0633\u0627\u0621\u064B. \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u0623\u0642\u0648\u0649 \u0628\u064A\u0634\u062A\u063A\u0644 \u0642\u0628\u0644 \u0627\u0644\u0630\u0631\u0648\u0629 \u0628\u0633\u0627\u0639\u0629 (\u0667\u2013\u0668) \u0639\u0634\u0627\u0646 \u064A\u062C\u0630\u0628 \u0637\u0644\u0628\u0627\u062A \u0628\u062F\u0631\u064A." })
       ] }),
+      (() => {
+        const hrs = {};
+        mine.forEach((o) => {
+          const h2 = new Date(o.ts ?? Date.now()).getHours();
+          hrs[h2] = (hrs[h2] ?? 0) + 1;
+        });
+        const ph = Object.entries(hrs).sort((a2, b2) => b2[1] - a2[1]).slice(0, 3);
+        const sellers = {};
+        mine.forEach((o) => o.lines.forEach((l2) => {
+          if (l2.p > 0) sellers[l2.n] = (sellers[l2.n] ?? 0) + l2.q;
+        }));
+        const best = Object.entries(sellers).sort((a2, b2) => b2[1] - a2[1]).slice(0, 3);
+        const cust = {};
+        mine.forEach((o) => {
+          cust[o.cust] = (cust[o.cust] ?? 0) + 1;
+        });
+        const rep = Object.values(cust).filter((n) => n > 1).length;
+        const nc2 = Object.keys(cust).length;
+        const delN = mine.filter((o) => o.type === "delivery").length, dineN = mine.filter((o) => o.type === "dine").length;
+        const wl2 = (waste ?? []).filter((w2) => w2.r === r);
+        const wc2 = wl2.reduce((s, w2) => s + w2.cost, 0);
+        const wTop = Object.entries(wl2.reduce((m, w2) => {
+          m[w2.reason] = (m[w2.reason] ?? 0) + w2.cost;
+          return m;
+        }, {})).sort((a2, b2) => b2[1] - a2[1])[0];
+        return /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)(import_jsx_runtime29.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-insight", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u23F0 \u0633\u0627\u0639\u0627\u062A \u0627\u0644\u0630\u0631\u0648\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: ph.length ? ph.map(([h2, n]) => `\u0627\u0644\u0633\u0627\u0639\u0629 ${h2}:00 (${n} \u0637\u0644\u0628)`).join("\u060C ") : "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0643\u0641\u0627\u064A\u0629." }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: "\u062C\u0647\u0651\u0632 \u0627\u0644\u0633\u062A\u0627\u0641 \u0648\u0627\u0644\u0645\u0637\u0628\u062E \u0642\u0628\u0644\u0647\u0627 \u0628\u0633\u0627\u0639\u0629." })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-insight", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u{1F3C6} \u0627\u0644\u0623\u0641\u0636\u0644 \u0648\u0627\u0644\u0623\u0636\u0639\u0641" }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-mut", children: [
+              "\u0627\u0644\u0623\u0641\u0636\u0644: ",
+              best.length ? best.map(([n, q3]) => `${n} (${q3})`).join("\u060C ") : "-"
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-mut", children: [
+              "\u0627\u0644\u0623\u0636\u0639\u0641: ",
+              slow.length ? slow.map((s2) => s2.d.name).join("\u060C ") : "\u0645\u0641\u064A\u0634 \u0635\u0646\u0641 \u0631\u0627\u0643\u062F."
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-insight", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u{1F465} \u0627\u062A\u062C\u0627\u0647\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621" }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-mut", children: [
+              nc2,
+              " \u0639\u0645\u064A\u0644\u060C \u0645\u0646\u0647\u0645 ",
+              rep,
+              " \u0631\u062C\u0639\u0648\u0627 \u0623\u0643\u062A\u0631 \u0645\u0646 \u0645\u0631\u0629. \u062A\u0648\u0635\u064A\u0644 ",
+              delN,
+              " \xB7 \u0623\u0643\u0644 \u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645 ",
+              dineN,
+              " \xB7 \u0628\u0627\u0642\u064A \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0633\u062A\u0644\u0627\u0645."
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: delN > dineN ? "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0623\u0643\u062A\u0631 \u0645\u0646 \u0627\u0644\u0635\u0627\u0644\u0629: \u0631\u0627\u062C\u0639 \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0633\u0631\u0639\u062A\u0647." : "\u0627\u0644\u0635\u0627\u0644\u0629 \u0623\u0642\u0648\u0649 \u0645\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644: \u0631\u0643\u0651\u0632 \u0639\u0644\u0649 \u0627\u0644\u062D\u062C\u0632 \u0648\u0627\u0644\u0639\u0631\u0648\u0636 \u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0637\u0639\u0645." })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-insight", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u{1F5D1}\uFE0F \u0627\u0644\u0647\u0627\u0644\u0643" }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: wl2.length ? `${wl2.length} \u0628\u0646\u062F \u0647\u0627\u0644\u0643 \u0628\u062A\u0643\u0644\u0641\u0629 ${wc2} \u062C\u0646\u064A\u0647. \u0623\u0643\u062A\u0631 \u0633\u0628\u0628: ${wTop ? wTop[0] + " (" + wTop[1] + " \u062C\u0646\u064A\u0647)" : "-"}.` : "\u0645\u0641\u064A\u0634 \u0647\u0627\u0644\u0643 \u0645\u062A\u0633\u062C\u0644." }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("div", { className: "rs-mut", children: wl2.length ? "\u0642\u0644\u0651\u0644 \u0643\u0645\u064A\u0627\u062A \u0627\u0644\u0634\u0631\u0627\u0621 \u0644\u0644\u0623\u0635\u0646\u0627\u0641 \u0627\u0644\u0644\u064A \u0628\u062A\u062A\u0644\u0641\u060C \u0648\u062E\u0632\u0651\u0646\u0647\u0627 \u0635\u062D." : "\u0645\u0645\u062A\u0627\u0632\u060C \u0643\u0645\u0651\u0644 \u0643\u062F\u0647." })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-insight", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u{1F4A1} \u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-mut", children: [
+              '\u0661) \u0627\u0639\u0645\u0644 \u0639\u0631\u0636 \u0639\u0644\u0649 \u0623\u0636\u0639\u0641 \u0635\u0646\u0641 \u0641\u064A \u0648\u0642\u062A \u063A\u064A\u0631 \u0627\u0644\u0630\u0631\u0648\u0629. \u0662) \u0627\u0639\u0645\u0644 \u0643\u0648\u0645\u0628\u0648 "\u0631\u0626\u064A\u0633\u064A + \u0645\u0634\u0631\u0648\u0628" \u0644\u0644\u0623\u0643\u062A\u0631 \u0645\u0628\u064A\u0639\u064B\u0627. \u0663) ',
+              x2.outOf.length ? "\u0631\u062C\u0651\u0639 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0627\u0644\u0645\u0648\u0642\u0648\u0641\u0629 \u0644\u0645\u0627 \u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u064A\u0648\u0635\u0644." : "\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0642\u0628\u0644 \u0627\u0644\u0630\u0631\u0648\u0629."
+            ] })
+          ] })
+        ] });
+      })(),
       /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-insight", children: [
         /* @__PURE__ */ (0, import_jsx_runtime29.jsx)("b", { children: "\u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u062A\u0627\u0646\u064A\u0629" }),
         /* @__PURE__ */ (0, import_jsx_runtime29.jsxs)("div", { className: "rs-mut", children: [
@@ -16809,8 +17057,9 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     const bs2 = branchesOf(o.r);
     return o.br && bs2.some((x2) => x2.id === o.br) ? o.br : bs2.length ? bs2[o.n % bs2.length].id : void 0;
   };
-  var roles = [["admin", "\u{1F451}", "\u0625\u062F\u0627\u0631\u0629"], ["kitchen", "\u{1F373}", "\u0645\u0637\u0628\u062E"], ["barista", "\u2615", "\u0628\u0627\u0631\u064A\u0633\u062A\u0627"], ["cashier", "\u{1F4B5}", "\u0643\u0627\u0634\u064A\u0631"], ["waiter", "\u{1F6CE}\uFE0F", "\u0648\u064A\u062A\u0631"], ["inventory", "\u{1F4E6}", "\u0645\u062F\u064A\u0631 \u0645\u062E\u0627\u0632\u0646"], ["floor", "\u{1F9ED}", "\u0645\u062F\u064A\u0631 \u0635\u0627\u0644\u0629"]];
-  var roleName = (r) => roles.find((x2) => x2[0] === r)[2];
+  var roles = [["admin", "\u{1F451}", "\u0627\u062F\u0627\u0631\u0629 \u0627\u0644\u0641\u0631\u0648\u0639"], ["kitchen", "\u{1F373}", "\u0645\u0637\u0628\u062E"], ["barista", "\u2615", "\u0628\u0627\u0631\u064A\u0633\u062A\u0627"], ["cashier", "\u{1F4B5}", "\u0643\u0627\u0634\u064A\u0631"], ["waiter", "\u{1F6CE}\uFE0F", "\u0648\u064A\u062A\u0631"], ["inventory", "\u{1F4E6}", "\u0645\u062F\u064A\u0631 \u0645\u062E\u0627\u0632\u0646"], ["floor", "\u{1F9ED}", "\u0645\u062F\u064A\u0631 \u0635\u0627\u0644\u0629"], ["chef", "\u{1F468}\u200D\u{1F373}", "\u0631\u0626\u064A\u0633 \u0627\u0644\u0634\u064A\u0641\u0627\u062A"], ["grill", "\u{1F525}", "\u0634\u0648\u0627\u064A\u0629"], ["shawarma", "\u{1F959}", "\u0634\u0627\u0648\u0631\u0645\u0627"], ["pizza", "\u{1F355}", "\u0628\u064A\u062A\u0632\u0627"], ["fryer", "\u{1F35F}", "\u0645\u0642\u0644\u0627\u0629"], ["pastry", "\u{1F370}", "\u062D\u0644\u0648\u064A\u0627\u062A"], ["prep", "\u{1F52A}", "\u0645\u062C\u0647\u0651\u0632 \u0645\u0637\u0628\u062E"], ["host", "\u{1F64B}", "\u0645\u0636\u064A\u0641 \u0627\u0633\u062A\u0642\u0628\u0627\u0644"], ["runner", "\u{1F3C3}", "\u0631\u0646\u0631"], ["busser", "\u{1F9FD}", "\u0633\u0627\u0639\u064A \u0635\u0627\u0644\u0629"], ["dcoord", "\u{1F4DE}", "\u0645\u0646\u0633\u0642 \u062A\u0648\u0635\u064A\u0644"], ["driver", "\u{1F6F5}", "\u0633\u0627\u0626\u0642 \u062A\u0648\u0635\u064A\u0644"], ["store", "\u{1F5C3}\uFE0F", "\u0623\u0645\u064A\u0646 \u0645\u062E\u0632\u0646"], ["purch", "\u{1F6D2}", "\u0645\u0634\u062A\u0631\u064A\u0627\u062A"], ["acct", "\u{1F9EE}", "\u0645\u062D\u0627\u0633\u0628"], ["mkt", "\u{1F4E3}", "\u062A\u0633\u0648\u064A\u0642 \u0648\u0633\u0648\u0634\u064A\u0627\u0644"], ["cs", "\u{1F3A7}", "\u062E\u062F\u0645\u0629 \u0639\u0645\u0644\u0627\u0621"], ["dish", "\u{1F37D}\uFE0F", "\u063A\u0633\u064A\u0644 \u0623\u0637\u0628\u0627\u0642"], ["clean", "\u{1F9F9}", "\u0646\u0638\u0627\u0641\u0629"], ["sec", "\u{1F482}", "\u0623\u0645\u0646"]];
+  var SCREEN = { admin: "admin", kitchen: "kitchen", barista: "barista", cashier: "cashier", waiter: "waiter", inventory: "inventory", floor: "floor", chef: "kitchen", grill: "kitchen", shawarma: "kitchen", pizza: "kitchen", fryer: "kitchen", pastry: "kitchen", prep: "kitchen", host: "waiter", runner: "waiter", busser: "waiter", dcoord: "cashier", driver: "driver", store: "inventory", purch: "inventory", acct: "acct", mkt: "mkt", cs: "cs", dish: "shift", clean: "shift", sec: "shift" };
+  var roleName = (r) => r === "admin" ? "\u0625\u062F\u0627\u0631\u0629" : roles.find((x2) => x2[0] === r)[2];
   var roleIcon = (r) => roles.find((x2) => x2[0] === r)[1];
   var defaultStaff = () => [
     { id: "s1", name: "\u0645\u062F\u064A\u0631 \u0627\u0644\u0646\u0638\u0627\u0645", role: "admin", pin: "", sid: "1111", pw: "1111" },
@@ -16887,7 +17136,11 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     (0, import_react35.useEffect)(() => {
       p.onAuth(!!me3);
     }, [me3]);
+    const [lgId, setLgId] = (0, import_react35.useState)("");
     const enter = (m, rid, w2 = false) => {
+      const lid = "l" + Date.now() + Math.floor(Math.random() * 99);
+      setLgId(lid);
+      p.setX((s) => ({ ...s, logins: [{ id: lid, r: rid, sid: m.id, name: m.name, role: m.role, inAt: Date.now() }, ...s.logins ?? []].slice(0, 400) }));
       setOtp(null);
       setAct(m.role);
       setMe(m);
@@ -17055,6 +17308,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     ] });
     const myRoles = [me3.role, ...me3.extra ?? []];
     const role = act && myRoles.includes(act) ? act : me3.role;
+    const scr = SCREEN[role] ?? "shift";
     const rr2 = rOf(r);
     const lockBr = me3.br && !me3.allBr && branchesOf(r).some((b) => b.id === me3.br) ? me3.br : "";
     const ords = p.orders.filter((o) => o.r === r && (!lockBr || ordBr(o) === lockBr));
@@ -17066,7 +17320,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     };
     const newOrder = (rid, table, lines, total, who) => {
       const n = 1201 + p.orders.length + Math.floor(Math.random() * 300);
-      p.setOrders((o) => [{ n, r: rid, type: "dine", total, tip: 0, pay: "cash", paid: false, time: (/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }), cust: "\u0639\u0645\u064A\u0644 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 " + table, lines, detail: "\u0637\u0627\u0648\u0644\u0629 " + table, stage: 0, eta: 15, base: 15 }, ...o]);
+      p.setOrders((o) => [{ ts: Date.now(), n, r: rid, type: "dine", total, tip: 0, pay: "cash", paid: false, time: (/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }), cust: "\u0639\u0645\u064A\u0644 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 " + table, lines, detail: "\u0637\u0627\u0648\u0644\u0629 " + table, stage: 0, eta: 15, base: 15 }, ...o]);
       logAct(p.setX, rid, who, `\u0623\u0636\u0627\u0641 \u0637\u0644\u0628 #${n} \u0639\u0644\u0649 \u0637\u0627\u0648\u0644\u0629 ${table}`);
     };
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("section", { children: [
@@ -17080,6 +17334,9 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
           me3.r && branchesOf(r).length > 0 ? lockBr ? " \xB7 \u{1F512} " + branchOf(r, lockBr)?.name : " \xB7 \u{1F310} \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639" : ""
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
+          const lid = lgId;
+          if (lid) p.setX((s) => ({ ...s, logins: (s.logins ?? []).map((l2) => l2.id === lid ? { ...l2, outAt: Date.now() } : l2) }));
+          setLgId("");
           setMe(null);
           setAct(null);
           setMode("staff");
@@ -17110,25 +17367,26 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
         '" \u0645\u0639\u062A\u0645\u062F \u0648\u0638\u0627\u0647\u0631 \u0641\u064A \u062A\u0637\u0628\u064A\u0642 \u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u0645\u0646\u064A\u0648 \u0627\u0628\u062A\u062F\u0627\u0626\u064A. \u0645\u0646 \u0647\u0646\u0627: \u0639\u062F\u0651\u0644 \u0627\u0644\u0645\u0646\u064A\u0648\u060C \u0648\u0623\u0636\u0641 \u0645\u0648\u0638\u0641\u064A\u0646\u0643 \u0645\u0646 "\u{1F465} \u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646" \u0628\u062F\u0648\u0631 \u0648\u0631\u0642\u0645 \u0633\u0631\u064A \u0644\u0643\u0644 \u0648\u0627\u062D\u062F\u060C \u0648\u0628\u0639\u062F\u064A\u0646 \u064A\u062F\u062E\u0644\u0648\u0627 \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u064A\u0634\u0648\u0641\u0648\u0627 \u0645\u0637\u0639\u0645\u0643 \u0628\u0633.'
       ] }),
       !p.shared && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: '\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0629: \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647\u0627 \u0645\u0646 "\u0634\u0627\u0634\u0629 \u0627\u0644\u0639\u0645\u064A\u0644" \u0641\u0648\u0642 \u0628\u062A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u0633.' }),
-      role === "admin" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Admin, { ...p, exps, setExps, staff: p.staff, owner: !!me3.r, lockBr, allOrds: p.orders.filter((o) => o.r === r), r, ords, patch, adv, who: me3.name }),
-      role === "kitchen" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      scr === "admin" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Admin, { ...p, exps, setExps, staff: p.staff, owner: !!me3.r, lockBr, allOrds: p.orders.filter((o) => o.r === r), r, ords, patch, adv, who: me3.name }),
+      scr === "kitchen" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(DelayedBox, { ords }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Kitchen, { ords, adv }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PreOrders, { bookings: p.bookings.filter((b) => b.r === r), advPre: p.advPre, role: "kitchen" })
       ] }),
-      role === "barista" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Barista, { r, ords, patch, adv }),
-      role === "waiter" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      scr === "barista" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Barista, { r, ords, patch, adv }),
+      scr === "waiter" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TableAssign, { r, ords, bookings: p.bookings.filter((b) => b.r === r), patch, who: me3.name, setX: p.setX }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Waiter, { ords, me: me3, adv }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PreOrders, { bookings: p.bookings.filter((b) => b.r === r), advPre: p.advPre, role: "waiter" }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Tables, { free: (rr3, tb) => p.setOrders((o) => o.map((y) => y.r === rr3 && y.type === "dine" && y.detail === "\u0637\u0627\u0648\u0644\u0629 " + tb && y.stage >= finalStage("dine") ? { ...y, left: true } : y)), r, ords, bookings: p.bookings.filter((b) => b.r === r), x: p.x, setX: p.setX, staffName: me3.name })
       ] }),
-      role === "cashier" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      scr === "cashier" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Cashier, { ords, patch, adv }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PreOrders, { bookings: p.bookings.filter((b) => b.r === r), advPre: p.advPre, role: "cashier" }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Tables, { free: (rr3, tb) => p.setOrders((o) => o.map((y) => y.r === rr3 && y.type === "dine" && y.detail === "\u0637\u0627\u0648\u0644\u0629 " + tb && y.stage >= finalStage("dine") ? { ...y, left: true } : y)), r, ords, bookings: p.bookings.filter((b) => b.r === r), x: p.x, setX: p.setX, staffName: me3.name, canAdd: true, newOrder, setB: (n, x2) => p.setBookings((l2) => l2.map((y) => y.n === n ? { ...y, ...x2 } : y)) })
       ] }),
-      role === "floor" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      scr === "floor" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WaitSwitch, { r, br: lockBr || void 0, x: p.x, setX: p.setX, who: me3.name }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TableAssign, { r, ords, bookings: p.bookings.filter((b) => b.r === r), patch, who: me3.name, setX: p.setX }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Floor, { ords, staff: p.staff.filter((x2) => (x2.r ?? "") === (me3.r ?? "")), patch, adv, bookings: p.bookings.filter((b) => b.r === r), setB: (n, x2) => p.setBookings((l2) => l2.map((b) => b.n === n ? { ...b, ...x2 } : b)) }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PreOrders, { bookings: p.bookings.filter((b) => b.r === r), advPre: p.advPre, role: "floor" }),
@@ -17136,10 +17394,13 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Avail, { r, x: p.x, setX: p.setX, who: me3.name }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WaitPage, { r, x: p.x, setX: p.setX, who: me3.name })
       ] }),
-      role === "inventory" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      scr === "inventory" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
         lockBr ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BranchInv, { r, br: lockBr, stock: p.stock, bump: p.bump }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Inventory, { r, stock: p.stock.filter((s) => s.r === r), setStock: p.setStock, edit: true }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WastePage, { r, stock: p.stock, setStock: p.setStock, waste: p.waste, setWaste: p.setWaste })
       ] }),
+      scr === "driver" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(DriverScreen, { ords: ords.filter((o) => o.type === "delivery"), me: me3, adv }),
+      scr === "shift" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ShiftScreen, { me: me3, role: roleName(role), logins: p.x.logins ?? [] }),
+      (scr === "acct" || scr === "mkt" || scr === "cs") && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Admin, { ...p, only: scr === "acct" ? ["invoices", "reports", "dash"] : scr === "mkt" ? ["menu", "rates", "coupons"] : ["rates", "special", "wa"], exps, setExps, staff: p.staff, owner: true, lockBr, allOrds: p.orders.filter((o) => o.r === r), r, ords, patch, adv, who: me3.name }),
       /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
         "\u0643\u0644 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0647\u0645\u064A\u0629 \u0644\u0644\u062A\u062C\u0631\u0628\u0629. ",
         rr2.name
@@ -17555,7 +17816,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       ] }, b.n))
     ] });
   }
-  function Inventory({ r, stock, setStock, edit }) {
+  function Inventory({ r, stock, setStock, edit, extra }) {
     const low = stock.filter((s) => s.qty <= s.min);
     const [nm, setNm] = (0, import_react35.useState)("");
     const [un, setUn] = (0, import_react35.useState)("\u0643\u062C\u0645");
@@ -17619,7 +17880,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
             }, placeholder: "\u0645\u062B\u0644\u0627\u064B: \u0632\u064A\u062A" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0648\u062D\u062F\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: ["\u0643\u062C\u0645", "\u0644\u062A\u0631", "\u0642\u0637\u0639\u0629", "\u0639\u0644\u0628\u0629"].map((u) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: un === u ? "is-on" : "", onClick: () => setUn(u), children: u }, u)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: ["\u0643\u062C\u0645", "\u062C\u0631\u0627\u0645", "\u0644\u062A\u0631", "\u0642\u0637\u0639\u0629", "\u0643\u0631\u062A\u0648\u0646\u0629", "\u0639\u0644\u0628\u0629", "\u0643\u064A\u0633", "\u0632\u062C\u0627\u062C\u0629", "\u062F\u0633\u062A\u0629", "\u0635\u0646\u062F\u0648\u0642", "\u0631\u063A\u064A\u0641", "\u0637\u0628\u0642"].map((u) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: un === u ? "is-on" : "", onClick: () => setUn(u), children: u }, u)) }),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
             /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0627\u0644\u0643\u0645\u064A\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629" }),
             /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { inputMode: "numeric", value: qt2, onChange: (e3) => {
@@ -17634,22 +17895,25 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
           msg && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: msg.startsWith("\u0627\u062A\u0636\u0627\u0641") ? "rs-ok" : "rs-warn", children: msg }),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", onClick: addItem, children: "\u2795 \u0625\u0636\u0627\u0641\u0629 \u0644\u0644\u0645\u062E\u0632\u0648\u0646" })
         ] })
-      ] })
+      ] }),
+      extra
     ] });
   }
   function Admin(p0) {
     const [bx, setBx] = (0, import_react35.useState)("");
     const bxl = p0.lockBr || (bx && branchesOf(p0.r).some((b) => b.id === bx) ? bx : "");
     const p = { ...p0, ords: bxl ? p0.ords.filter((o) => ordBr(o) === bxl) : p0.ords, brX: bxl, allOrds: p0.allOrds ?? p0.ords };
-    const [pg, setPg] = (0, import_react35.useState)(p.owner ? "dash" : "plat");
+    const [pg, setPg] = (0, import_react35.useState)(p0.only ? p0.only[0] : p.owner ? "dash" : "plat");
     const lowN = p.stock.filter((x2) => x2.r === p.r && x2.qty <= x2.min).length;
-    const pages = [...p.owner ? [] : [["plat", "\u{1F3DB}\uFE0F \u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0646\u0635\u0629"]], ["dash", p.owner ? "\u{1F4CA} \u0627\u0644\u0644\u0648\u062D\u0629" : "\u{1F4CA} \u0644\u0648\u062D\u0629 \u0645\u0637\u0639\u0645"], ["orders", "\u{1F9FE} \u0627\u0644\u0637\u0644\u0628\u0627\u062A"], ["invoices", "\u{1F9FE} \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631"], ["inv", "\u{1F4E6} \u0627\u0644\u0645\u062E\u0632\u0648\u0646" + (lowN ? ` \u26A0\uFE0F${lowN}` : "")], ["exp", "\u{1F4B8} \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A"], ["eod", "\u{1F4CB} \u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u064A\u0648\u0645"], ["ai", "\u{1F916} \u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0645\u0627\u0644\u0643"], ["hrs", "\u{1F552} \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0639\u0645\u0644"], ["qr", "\u{1F4F2} QR \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A"], ["wa", "\u{1F4AC} \u0648\u0627\u062A\u0633\u0627\u0628" + (p.ords.filter((o) => o.stage === 0).length ? ` (${p.ords.filter((o) => o.stage === 0).length})` : "")], ["waste", "\u{1F5D1}\uFE0F \u0627\u0644\u0647\u0627\u0644\u0643"], ["deliv", "\u{1F6F5} \u0627\u0644\u062A\u0648\u0635\u064A\u0644"], ["rates", "\u2B50 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A"], ["cams", "\u{1F4F9} \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627\u062A"], ["staff", "\u{1F465} \u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646"], ["menu", "\u{1F37D}\uFE0F \u0627\u0644\u0645\u0646\u064A\u0648"], ...p.owner ? [["tpl", "\u{1F3A8} \u0642\u0648\u0627\u0644\u0628 \u0627\u0644\u0645\u0646\u064A\u0648"]] : [], ["svc", p.owner ? "\u2728 \u062E\u062F\u0645\u0627\u062A \u0625\u0636\u0627\u0641\u064A\u0629" : `\u2728 \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062E\u062F\u0645\u0627\u062A${p.svcs.filter((x2) => x2.status === "new").length ? " (" + p.svcs.filter((x2) => x2.status === "new").length + ")" : ""}`], ...p.owner ? [] : [["reqs", `\u{1F4E5} \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644${p.reqs.filter((x2) => x2.status === "pending").length ? " (" + p.reqs.filter((x2) => x2.status === "pending").length + ")" : ""}`], ["rests", "\u{1F3EA} \u0627\u0644\u0645\u0637\u0627\u0639\u0645"]]];
+    const pages = [...p.owner ? [] : [["plat", "\u{1F3DB}\uFE0F \u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0646\u0635\u0629"]], ["dash", p.owner ? "\u{1F4CA} \u0627\u0644\u0644\u0648\u062D\u0629" : "\u{1F4CA} \u0644\u0648\u062D\u0629 \u0645\u0637\u0639\u0645"], ["orders", "\u{1F9FE} \u0627\u0644\u0637\u0644\u0628\u0627\u062A"], ["invoices", "\u{1F9FE} \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631"], ["inv", "\u{1F4E6} \u0627\u0644\u0645\u062E\u0632\u0648\u0646" + (lowN ? ` \u26A0\uFE0F${lowN}` : "")], ["exp", "\u{1F4B8} \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A"], ["ai", "\u{1F916} \u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0645\u0627\u0644\u0643"], ["qr", "\u{1F4F2} QR \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A"], ["wa", "\u{1F4AC} \u0648\u0627\u062A\u0633\u0627\u0628" + (p.ords.filter((o) => o.stage === 0).length ? ` (${p.ords.filter((o) => o.stage === 0).length})` : "")], ["deliv", "\u{1F6F5} \u0627\u0644\u062A\u0648\u0635\u064A\u0644"], ["rates", "\u2B50 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A \u0648\u0627\u0644\u0634\u0643\u0627\u0648\u0649"], ["cams", "\u{1F4F9} \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627\u062A"], ["staff", "\u{1F465} \u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646"], ["menu", "\u{1F37D}\uFE0F \u0627\u0644\u0645\u0646\u064A\u0648 \u0648\u0627\u0644\u0642\u0648\u0627\u0644\u0628"], ["svc", p.owner ? "\u2728 \u062E\u062F\u0645\u0627\u062A \u0625\u0636\u0627\u0641\u064A\u0629" : `\u2728 \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062E\u062F\u0645\u0627\u062A${p.svcs.filter((x2) => x2.status === "new").length ? " (" + p.svcs.filter((x2) => x2.status === "new").length + ")" : ""}`], ...p.owner ? [] : [["reqs", `\u{1F4E5} \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0633\u062C\u064A\u0644${p.reqs.filter((x2) => x2.status === "pending").length ? " (" + p.reqs.filter((x2) => x2.status === "pending").length + ")" : ""}`], ["rests", "\u{1F3EA} \u0627\u0644\u0645\u0637\u0627\u0639\u0645"]]];
     const fkey = { cams: "cams", invoices: "invoices", waste: "waste", inv: "inv", deliv: "delivery", rates: "ratings", svc: "svc" };
     const lk = (k3) => !p0.lockBr || ["br", "pay", "tpl", "svc"].indexOf(k3) < 0;
-    const shown = p.owner ? pages.filter((x2) => lk(x2[0])).filter(([k3]) => k3 !== "plat" && k3 !== "reqs" && k3 !== "rests" && (!fkey[k3] || feat(p.r, fkey[k3]))) : pages.filter(([k3]) => ["plat", "reqs", "svc"].indexOf(k3) >= 0);
-    const newPages = p.owner ? [["special", "\u{1F4E5} \u0637\u0644\u0628\u0627\u062A \u062E\u0627\u0635\u0629"], ["complaints", "\u{1F4E3} \u0627\u0644\u0634\u0643\u0627\u0648\u0649"], ["coupons", "\u{1F39F}\uFE0F \u0623\u0643\u0648\u0627\u062F \u0627\u0644\u062E\u0635\u0645"], ["reports", "\u{1F4C8} \u062A\u0642\u0627\u0631\u064A\u0631"], ["insights", "\u{1F916} \u062A\u062D\u0644\u064A\u0644 \u0630\u0643\u064A"], ["busy", "\u{1F6A6} \u062D\u0627\u0644\u0629 \u0627\u0644\u0645\u0637\u0639\u0645"], ["wait", "\u23F3 \u0627\u0646\u062A\u0638\u0627\u0631"], ["pay", "\u{1F4B3} \u0637\u0631\u0642 \u0627\u0644\u062F\u0641\u0639"], ["br", "\u{1F3EC} \u0627\u0644\u0641\u0631\u0648\u0639"]] : [["sugg", "\u{1F4A1} \u0627\u0644\u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A"], ["comm", "\u{1F4B0} \u0627\u0644\u0639\u0645\u0648\u0644\u0627\u062A"], ["complaints", "\u{1F4E3} \u0627\u0644\u0634\u0643\u0627\u0648\u0649"], ["payplat", "\u{1F4B3} \u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0641\u0639"], ["chg", "\u{1F4E5} \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0639\u062F\u064A\u0644" + (changeReqs.filter((x2) => x2.status === "pending").length ? " (" + changeReqs.filter((x2) => x2.status === "pending").length + ")" : "")]];
-    const newPages2 = newPages.filter((x2) => lk(x2[0]));
-    const primK = ["dash", "orders", "inv", "invoices"];
+    const onlyF = (l2) => p0.only ? l2.filter(([k3]) => p0.only.includes(k3)) : l2;
+    const shown0 = p.owner ? pages.filter((x2) => lk(x2[0])).filter(([k3]) => k3 !== "plat" && k3 !== "reqs" && k3 !== "rests" && (!fkey[k3] || feat(p.r, fkey[k3]))) : pages.filter(([k3]) => ["plat", "reqs", "svc"].indexOf(k3) >= 0);
+    const shown = onlyF(shown0);
+    const newPages = p.owner ? [["special", "\u{1F4E5} \u0637\u0644\u0628\u0627\u062A \u062E\u0627\u0635\u0629"], ["coupons", "\u{1F39F}\uFE0F \u0623\u0643\u0648\u0627\u062F \u0627\u0644\u062E\u0635\u0645"], ["reports", "\u{1F4C8} \u0627\u0644\u062A\u0642\u0627\u0631\u064A\u0631"], ["insights", "\u{1F916} \u062A\u062D\u0644\u064A\u0644 \u0630\u0643\u064A"], ["busy", "\u{1F6A6} \u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0648\u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A"], ["pay", "\u{1F4B3} \u0637\u0631\u0642 \u0627\u0644\u062F\u0641\u0639"], ["br", "\u{1F3EC} \u0627\u0644\u0641\u0631\u0648\u0639"]] : [["sugg", "\u{1F4A1} \u0627\u0644\u0627\u0642\u062A\u0631\u0627\u062D\u0627\u062A"], ["comm", "\u{1F4B0} \u0627\u0644\u0639\u0645\u0648\u0644\u0627\u062A"], ["complaints", "\u{1F4E3} \u0627\u0644\u0634\u0643\u0627\u0648\u0649"], ["payplat", "\u{1F4B3} \u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u062F\u0641\u0639"], ["chg", "\u{1F4E5} \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0639\u062F\u064A\u0644" + (changeReqs.filter((x2) => x2.status === "pending").length ? " (" + changeReqs.filter((x2) => x2.status === "pending").length + ")" : "")]];
+    const newPages2 = onlyF(newPages.filter((x2) => lk(x2[0])));
+    const primK = p0.only ?? ["dash", "orders", "inv", "invoices"];
     const searchAll = (q3, loose) => {
       const nq = nrmA(q3);
       if (!nq) return [];
@@ -17707,8 +17971,8 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
         const ic2 = (l2) => l2.split(" ")[0];
         const tx = (l2) => l2.replace(/^\S+\s/, "").replace(/\s*[(⚠].*$/, "");
         const newO = p.ords.filter((o) => o.stage === 0).length;
-        const prim = (p.owner ? ["dash", "orders", "inv", "invoices"] : ["plat", "reqs", "svc"]).filter((k3) => all.some((a) => a[0] === k3));
-        const grp = p.owner ? [["\u0627\u0644\u062A\u0634\u063A\u064A\u0644", ["br", "pay", "special", "wa", "busy", "wait", "hrs", "qr", "deliv", "cams", "staff", "menu", "tpl", "waste"]], ["\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0648\u0627\u0644\u0645\u0627\u0644\u064A\u0629", ["exp", "eod", "reports", "insights", "ai", "coupons"]], ["\u0627\u0644\u0639\u0645\u0644\u0627\u0621", ["rates", "complaints", "svc"]]] : [["\u0627\u0644\u0625\u062F\u0627\u0631\u0629", ["sugg", "comm", "complaints", "payplat", "chg"]]];
+        const prim = (p0.only ?? (p.owner ? ["dash", "orders", "inv", "invoices"] : ["plat", "reqs", "svc"])).filter((k3) => all.some((a) => a[0] === k3));
+        const grp = p.owner ? [["\u0627\u0644\u062A\u0634\u063A\u064A\u0644", ["br", "pay", "special", "wa", "busy", "qr", "deliv", "cams", "staff", "menu"]], ["\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0648\u0627\u0644\u0645\u0627\u0644\u064A\u0629", ["exp", "reports", "insights", "ai"]], ["\u0627\u0644\u0639\u0645\u0644\u0627\u0621", ["rates", "coupons", "svc"]]] : [["\u0627\u0644\u0625\u062F\u0627\u0631\u0629", ["sugg", "comm", "complaints", "payplat", "chg"]]];
         const inMore = all.map((a) => a[0]).filter((k3) => prim.indexOf(k3) < 0);
         const isMore = pg === "more" || prim.indexOf(pg) < 0;
         const badge = (k3) => k3 === "orders" ? newO : k3 === "inv" ? lowN : 0;
@@ -17724,9 +17988,9 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
               "\u0627\u0644\u0645\u0632\u064A\u062F"
             ] })
           ] }),
-          pg !== (p.owner ? "dash" : "plat") && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "ow-back", children: [
+          pg !== (p0.only ? p0.only[0] : p.owner ? "dash" : "plat") && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "ow-back", children: [
             /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u0631\u062C\u0648\u0639", onClick: () => {
-              setPg(prim.indexOf(pg) < 0 && pg !== "more" ? "more" : p.owner ? "dash" : "plat");
+              setPg(prim.indexOf(pg) < 0 && pg !== "more" ? "more" : p0.only ? p0.only[0] : p.owner ? "dash" : "plat");
               window.scrollTo?.(0, 0);
             }, children: "\u2192 \u0631\u062C\u0648\u0639" }),
             /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: pg === "more" ? "\u0627\u0644\u0645\u0632\u064A\u062F" : lab(pg) })
@@ -17743,33 +18007,31 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
           }) })
         ] });
       })(),
-      pg === "plat" && !p.owner && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Platform, { bookings: p.bookings, orders: p.orders, reqs: p.reqs, svcs: p.svcs, ratings: p.ratings, go: setPg, perms: p.perms, setPerm: p.setPerm, staff: p.staff, setStaff: p.setStaff, bump: p.bump }),
+      pg === "plat" && !p.owner && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Platform, { bookings: p.bookings, orders: p.orders, reqs: p.reqs, svcs: p.svcs, ratings: p.ratings, go: setPg, perms: p.perms, setPerm: p.setPerm, staff: p.staff, setStaff: p.setStaff, bump: p.bump, x: p.x, setX: p.setX }),
       pg === "dash" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Dash, { ...p, go: setPg }),
       pg === "orders" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(AdminOrders, { ...p }),
-      pg === "inv" && (bxl ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BranchInv, { r: p.r, br: bxl, stock: p.stock, bump: p.bump }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Inventory, { r: p.r, stock: p.stock.filter((s) => s.r === p.r), setStock: p.setStock, edit: true })),
+      pg === "inv" && (bxl ? /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BranchInv, { r: p.r, br: bxl, stock: p.stock, bump: p.bump }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WastePage, { r: p.r, stock: p.stock, setStock: p.setStock, waste: p.waste, setWaste: p.setWaste })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Inventory, { r: p.r, stock: p.stock.filter((s) => s.r === p.r), setStock: p.setStock, edit: true, extra: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WastePage, { r: p.r, stock: p.stock, setStock: p.setStock, waste: p.waste, setWaste: p.setWaste }) })),
       pg === "exp" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ExpPage, { r: p.r, exps: p.exps, setExps: p.setExps }),
       pg === "ai" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(OwnerAi, { ...p, go: setPg, search: searchAll }),
-      pg === "hrs" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(HoursPage, { r: p.r, bump: p.bump }),
       pg === "qr" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(QrPage, { r: p.r }),
       pg === "wa" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WaPage, { r: p.r, ords: p.ords, owner: p.staff.find((x2) => x2.role === "admin" && x2.r === p.r) }),
-      pg === "eod" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(EodPage, { ...p }),
-      pg === "waste" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WastePage, { r: p.r, stock: p.stock, setStock: p.setStock, waste: p.waste, setWaste: p.setWaste }),
       pg === "invoices" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Invoices, { ...p }),
-      pg === "rates" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Rates, { r: p.r, ratings: p.ratings, setRatings: p.setRatings, platform: !p.owner }),
+      pg === "rates" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(RatesHub, { p }),
       pg === "deliv" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Delivery, { ...p }),
       pg === "cams" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Cams, { r: p.r }),
       pg === "reqs" && !p.owner && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Reqs, { reqs: p.reqs, approve: p.approve, reject: p.reject }),
       pg === "svc" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(SvcPage, { ...p }),
-      pg === "staff" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(StaffPage, { lockBr: p0.lockBr, staff: p.staff, setStaff: p.setStaff, ask: p.owner, scope: p.owner ? p.r : rOf(p.r).custom ? p.r : void 0 }),
-      pg === "tpl" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TplPage, { r: p.r, bump: p.bump }),
-      pg === "menu" && (bxl ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BranchMenu, { r: p.r, br: bxl, bump: p.bump }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(MenuPage, { r: p.r, bump: p.bump })),
+      pg === "staff" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(StaffPage, { logins: p.x.logins ?? [], lockBr: p0.lockBr, staff: p.staff, setStaff: p.setStaff, ask: p.owner, scope: p.owner ? p.r : rOf(p.r).custom ? p.r : void 0 }),
+      pg === "menu" && (bxl ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BranchMenu, { r: p.r, br: bxl, bump: p.bump }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(MenuHub, { p })),
       pg === "special" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(SpecialInbox, { r: p.r, x: p.x, setX: p.setX, who: p.who, ords: p.ords }),
       pg === "complaints" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ComplaintsInbox, { r: p.r, x: p.x, setX: p.setX, who: p.who, all: !p.owner }),
       pg === "coupons" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(CouponsPage, { r: p.r, x: p.x, setX: p.setX, who: p.who }),
-      pg === "reports" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ReportsPage, { r: p.r, ords: p0.lockBr ? p.ords : p.orders, exps: p.exps, week: week.map((w2) => ({ d: w2.d, v: Math.round(w2.v * rOf(p.r).factor) })) }),
-      pg === "insights" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Insights, { r: p.r, ords: p.ords, x: p.x, setX: p.setX, who: p.who }),
-      pg === "busy" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BusyPage, { r: p.r, x: p.x, setX: p.setX, who: p.who }),
-      pg === "wait" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WaitPage, { r: p.r, x: p.x, setX: p.setX, who: p.who }),
+      pg === "reports" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ReportsHub, { p }),
+      pg === "insights" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Insights, { waste: p.waste, r: p.r, ords: p.ords, x: p.x, setX: p.setX, who: p.who }),
+      pg === "busy" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(OpsPage, { p }),
       pg === "sugg" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(SuggInbox, { x: p.x, setX: p.setX }),
       pg === "comm" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(CommPage, { staff: p.staff }),
       pg === "rests" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Rests, { ...p }),
@@ -18209,17 +18471,18 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       ] }, n)) })
     ] });
   }
+  var doneO = (o) => o.stage >= finalStage(o.type);
   function AdminOrders(p) {
     const bookings = p.bookings.filter((b) => b.r === p.r);
-    const deposit = p.deposit[p.r];
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
         "\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A (",
-        p.ords.filter((o) => o.type !== "delivery").length,
+        p.ords.filter((o) => o.type !== "delivery" && !doneO(o)).length,
         ")"
       ] }),
-      p.ords.filter((o) => o.type !== "delivery").length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Empty, { t: "\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0644\u0633\u0647. \u0627\u0637\u0644\u0628 \u0645\u0646 \u0634\u0627\u0634\u0629 \u0627\u0644\u0639\u0645\u064A\u0644 \u0648\u0647\u062A\u0638\u0647\u0631 \u0647\u0646\u0627." }),
-      p.ords.filter((o) => o.type !== "delivery").map((o) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0645\u0643\u062A\u0645\u0644\u0629 \u0628\u062A\u062E\u062A\u0641\u064A \u0645\u0646 \u0647\u0646\u0627 \u0648\u0628\u062A\u0641\u0636\u0644 \u0641\u064A \xAB\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631\xBB." }),
+      p.ords.filter((o) => o.type !== "delivery" && !doneO(o)).length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Empty, { t: "\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0634\u063A\u0627\u0644\u0629 \u062F\u0644\u0648\u0642\u062A\u064A." }),
+      p.ords.filter((o) => o.type !== "delivery" && !doneO(o)).map((o) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
         head(o),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lines, { o }),
         o.tip > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
@@ -18283,112 +18546,11 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-stagechip", children: ["\u062A\u0645 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645", "\u0628\u064A\u062A\u062D\u0636\u0631", "\u062C\u0627\u0647\u0632", "\u0627\u062A\u0642\u062F\u0651\u0645"][b.preStage] }),
           b.preStage < 3 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-next", onClick: () => p.advPre(b.n), children: "\u0627\u0644\u0645\u0631\u062D\u0644\u0629 \u0627\u0644\u062A\u0627\u0644\u064A\u0629" })
         ] })
-      ] }, b.n)),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u{1F4C5} \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u062D\u062C\u0632 \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A" }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
-          "\u0644\u0645\u0637\u0639\u0645 ",
-          rOf(p.r).name,
-          ". \u0627\u0644\u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0638\u0647\u0631 \u0644\u0644\u0639\u0645\u064A\u0644 \u0641\u0648\u0631\u064B\u0627."
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: bookCfg(p.r).on ? "is-on" : "", onClick: () => {
-            bookStore[p.r] = { ...bookCfg(p.r), on: true };
-            p.bump();
-          }, children: "\u0627\u0644\u062D\u062C\u0632 \u0634\u063A\u0627\u0644" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: !bookCfg(p.r).on ? "is-on" : "", onClick: () => {
-            bookStore[p.r] = { ...bookCfg(p.r), on: false };
-            p.bump();
-          }, children: "\u0627\u0644\u062D\u062C\u0632 \u0645\u0642\u0641\u0648\u0644" })
-        ] }),
-        bookCfg(p.r).on ? /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u062C\u0632" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: bookCfg(p.r).mode === "table" ? "is-on" : "", onClick: () => {
-              bookStore[p.r] = { ...bookCfg(p.r), mode: "table" };
-              p.bump();
-            }, children: "\u{1FA91} \u062D\u062C\u0632 \u0628\u0637\u0627\u0648\u0644\u0629 \u0645\u062D\u062F\u062F\u0629" }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: bookCfg(p.r).mode === "free" ? "is-on" : "", onClick: () => {
-              bookStore[p.r] = { ...bookCfg(p.r), mode: "free" };
-              p.bump();
-            }, children: "\u{1F37D}\uFE0F \u062D\u062C\u0632 \u0623\u0643\u0644 \u0645\u0633\u0628\u0642 \u0645\u0646 \u063A\u064A\u0631 \u0637\u0627\u0648\u0644\u0629" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: bookCfg(p.r).mode === "table" ? '\u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u064A\u062E\u062A\u0627\u0631 \u064A\u0648\u0645 \u0648\u0645\u064A\u0639\u0627\u062F \u0648\u0637\u0627\u0648\u0644\u0629\u060C \u0648\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0627\u0644\u0645\u062D\u062C\u0648\u0632\u0629 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0628\u062A\u0638\u0647\u0631 \u0644\u0628\u0627\u0642\u064A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 "\u0645\u062D\u062C\u0648\u0632\u0629" \u0648\u0645\u0628\u062A\u062A\u062D\u062C\u0632\u0634 \u0645\u0631\u062A\u064A\u0646.' : "\u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u064A\u062D\u062C\u0632 \u0623\u0643\u0644 \u0648\u0645\u064A\u0639\u0627\u062F \u0648\u0635\u0648\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u062E\u062A\u0627\u0631 \u0637\u0627\u0648\u0644\u0629\u060C \u0648\u0627\u0646\u062A \u0628\u062A\u062D\u062F\u062F \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0644\u0645\u0627 \u064A\u0648\u0635\u0644." }),
-          bookCfg(p.r).mode === "table" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A \u0648\u0633\u0639\u062A\u0647\u0627 (\u0623\u0642\u0635\u0649 \u0639\u062F\u062F \u0623\u0634\u062E\u0627\u0635 \u0644\u0643\u0644 \u0637\u0627\u0648\u0644\u0629). \u0623\u064A \u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0638\u0647\u0631 \u0639\u0646\u062F \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0641\u064A \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0641\u0648\u0631\u064B\u0627." }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-caps", children: capsOf(p.r).map((c, i) => c > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-cap", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
-                "\u0637\u0627\u0648\u0644\u0629 ",
-                i + 1
-              ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-step", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u0625\u0646\u0642\u0627\u0635", onClick: () => {
-                  const cs2 = [...capsOf(p.r)];
-                  cs2[i] = Math.max(1, c - 1);
-                  p.setCaps(p.r, cs2);
-                }, children: "\u2212" }),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: c }),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u0632\u064A\u0627\u062F\u0629", onClick: () => {
-                  const cs2 = [...capsOf(p.r)];
-                  cs2[i] = Math.min(20, c + 1);
-                  p.setCaps(p.r, cs2);
-                }, children: "+" }),
-                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u062D\u0630\u0641 \u0627\u0644\u0637\u0627\u0648\u0644\u0629", onClick: () => {
-                  if (tablesOf(p.r).length <= 1) return;
-                  const cs2 = [...capsOf(p.r)];
-                  cs2[i] = 0;
-                  p.setCaps(p.r, cs2);
-                }, children: "\u{1F5D1}\uFE0F" })
-              ] })
-            ] }, i)) }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", style: { width: "auto" }, onClick: () => {
-              const cs2 = [...capsOf(p.r)];
-              if (tablesOf(p.r).length >= 30) return;
-              const z3 = cs2.indexOf(0);
-              if (z3 >= 0) cs2[z3] = 4;
-              else cs2.push(4);
-              p.setCaps(p.r, cs2);
-            }, children: "\u2795 \u0625\u0636\u0627\u0641\u0629 \u0637\u0627\u0648\u0644\u0629 (\u0664 \u0623\u0634\u062E\u0627\u0635)" }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
-              "\u0639\u062F\u062F \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A: ",
-              tablesOf(p.r).length,
-              ". \u062D\u0630\u0641 \u0637\u0627\u0648\u0644\u0629 \u0639\u0644\u064A\u0647\u0627 \u062D\u062C\u0632 \u062C\u0627\u064A: \u0627\u0644\u062D\u062C\u0632 \u0646\u0641\u0633\u0647 \u0628\u064A\u0641\u0636\u0644\u060C \u0641\u0644\u063A\u064A\u0647 \u0627\u0644\u0623\u0648\u0644 \u0644\u0648 \u0645\u0634 \u0639\u0627\u064A\u0632\u0647."
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
-              [2, 4, 6].map((n) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", onClick: () => p.setCaps(p.r, capsOf(p.r).map((c) => c > 0 ? n : 0)), children: [
-                "\u0643\u0644 \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A ",
-                n,
-                " \u0623\u0634\u062E\u0627\u0635"
-              ] }, n)),
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => p.setCaps(p.r, [...DEFCAPS]), children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u062A\u0648\u0632\u064A\u0639 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A" })
-            ] })
-          ] })
-        ] }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-warn", children: '\u0627\u0644\u062D\u062C\u0632 \u0645\u0642\u0641\u0648\u0644: \u0632\u0631\u0627\u0631 "\u0627\u062D\u062C\u0632 \u0637\u0627\u0648\u0644\u0629" \u0645\u062E\u0641\u064A \u0639\u0646 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0641\u064A \u0645\u0637\u0639\u0645\u0643.' })
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0639\u0631\u0628\u0648\u0646" }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
-          "\u0644\u0645\u0637\u0639\u0645 ",
-          rOf(p.r).name,
-          ". \u0627\u0644\u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0633\u0631\u064A \u0639\u0644\u0649 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0628\u0633."
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: deposit.on ? "is-on" : "", onClick: () => p.setDeposit(p.r, { ...deposit, on: true }), children: "\u0627\u0644\u0639\u0631\u0628\u0648\u0646 \u0634\u063A\u0627\u0644" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: !deposit.on ? "is-on" : "", onClick: () => p.setDeposit(p.r, { ...deposit, on: false }), children: "\u0627\u0644\u0639\u0631\u0628\u0648\u0646 \u0645\u062A\u0648\u0642\u0641" })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0627\u0644\u0645\u0628\u0644\u063A \u0644\u0644\u0641\u0631\u062F" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-step", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => p.setDeposit(p.r, { ...deposit, amt: Math.max(10, deposit.amt - 10) }), "aria-label": "\u0625\u0646\u0642\u0627\u0635", children: "\u2212" }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: deposit.amt }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => p.setDeposit(p.r, { ...deposit, amt: Math.min(200, deposit.amt + 10) }), "aria-label": "\u0632\u064A\u0627\u062F\u0629", children: "+" })
-          ] })
-        ] })
-      ] })
+      ] }, b.n))
     ] });
   }
   function Delivery(p) {
-    const d = p.ords.filter((o) => o.type === "delivery");
+    const d = p.ords.filter((o) => o.type === "delivery" && !doneO(o));
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
         "\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062A\u0648\u0635\u064A\u0644 (",
@@ -18449,7 +18611,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", disabled: true, children: "\uFF0B \u0625\u0636\u0627\u0641\u0629 \u0643\u0627\u0645\u064A\u0631\u0627 (\u0631\u0627\u0628\u0637 RTSP) \xB7 \u0642\u0631\u064A\u0628\u064B\u0627" })
     ] });
   }
-  function StaffPage({ staff: all, setStaff: setStaffRaw, scope, ask, lockBr }) {
+  function StaffPage({ staff: all, setStaff: setStaffRaw, scope, ask, lockBr, logins }) {
     const setStaff = setStaffRaw;
     const staffAll = all.filter((x2) => (x2.r ?? "") === (scope ?? ""));
     const staff = lockBr ? staffAll.filter((x2) => x2.br === lockBr && !x2.allBr) : staffAll;
@@ -18458,6 +18620,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const used = staffAll.filter((x2) => x2.role !== "admin").length;
     const full = !!pm && used >= pm.staffMax;
     const [edit, setEdit] = (0, import_react35.useState)(null);
+    const [lg, setLg] = (0, import_react35.useState)(null);
     const brs = scope ? branchesOf(scope).filter((b) => !lockBr || b.id === lockBr) : [];
     const [nb, setNb] = (0, import_react35.useState)(lockBr || "");
     const [mgr, setMgr] = (0, import_react35.useState)(false);
@@ -18528,7 +18691,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
             /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
               s.name,
               " \xB7 ",
-              s.role === "admin" ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: s.br ? "\u0645\u062F\u064A\u0631 \u0641\u0631\u0639" : "\u062F\u062E\u0648\u0644 \u0627\u0644\u0645\u0627\u0644\u0643" }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u2022\u2022\u2022\u2022\u2022\u2022" }),
+              s.role === "admin" ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: s.br ? "\u0645\u062F\u064A\u0631 \u0641\u0631\u0639" : "\u0645\u062F\u064A\u0631 \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639" }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u2022\u2022\u2022\u2022\u2022\u2022" }),
               " ",
               brTag(s),
               s.extra && s.extra.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
@@ -18540,11 +18703,12 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-acts", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => setLg(lg === s.id ? null : s.id), children: "\u{1F558} \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644" }),
               (k3 !== "admin" || !!s.br) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
                 setEdit(edit === s.id ? null : s.id);
                 setMsg("");
               }, children: "\u062A\u0639\u062F\u064A\u0644" }),
-              !(k3 === "admin" && staff.filter((x2) => x2.role === "admin").length < 2) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
+              !(k3 === "admin" && !s.br) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
                 const run = () => {
                   setStaff((a) => a.filter((x2) => x2.id !== s.id));
                   return "\u0627\u062A\u062D\u0630\u0641 \u0627\u0644\u0645\u0648\u0638\u0641";
@@ -18556,6 +18720,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
               }, children: "\u062D\u0630\u0641" })
             ] })
           ] }),
+          lg === s.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(LoginLog, { list: (logins ?? []).filter((l3) => l3.sid === s.id) }),
           edit === s.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
             brs.length > 0 && brChips(s.allBr ? "*" : s.br ?? "", (v) => setStaff((a) => a.map((x2) => x2.id === s.id ? { ...x2, br: v === "*" ? void 0 : v, allBr: v === "*" } : x2))),
             s.role !== "admin" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
@@ -18640,7 +18805,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const list = waste.filter((w2) => w2.r === r);
     const save = () => {
       if (!sel || qty <= 0) return;
-      setWaste((w2) => [{ id: "w" + Date.now(), r, item: sel.name, qty, unit: sel.unit, reason, cost, time: nowT() }, ...w2]);
+      setWaste((w2) => [{ ts: Date.now(), id: "w" + Date.now(), r, item: sel.name, qty, unit: sel.unit, reason, cost, time: nowT() }, ...w2]);
       setStock((st3) => st3.map((x2) => x2.id === sel.id ? { ...x2, qty: Math.max(0, x2.qty - qty) } : x2));
       setMsg(`\u0627\u062A\u0633\u062C\u0644 \u0647\u0627\u0644\u0643 ${qty} ${sel.unit} ${sel.name} \u0648\u0627\u062A\u062E\u0635\u0645 \u0645\u0646 \u0627\u0644\u0645\u062E\u0632\u0648\u0646.`);
     };
@@ -18793,7 +18958,9 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
   }
   function Invoices(p) {
     const [open, setOpen] = (0, import_react35.useState)(null);
-    const all = p.ords;
+    const [d1, setD1] = (0, import_react35.useState)("");
+    const [d2, setD2] = (0, import_react35.useState)("");
+    const all = p.ords.filter((o) => inRange(o.ts ?? Date.now(), d1, d2));
     const issue = (n) => p.setOrders((o) => o.map((x2) => x2.n === n ? { ...x2, inv: true, shared: true } : x2));
     const pending = all.filter((o) => !o.inv).length;
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
@@ -18804,6 +18971,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         all.length,
         ")"
       ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(DateRange, { d1, d2, set1: setD1, set2: setD2 }),
       all.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Empty, { t: "\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0644\u0633\u0647." }),
       pending > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", className: "rs-main", onClick: () => p.setOrders((o) => o.map((x2) => x2.r === p.r ? { ...x2, inv: true, shared: true } : x2)), children: [
         "\u0625\u0635\u062F\u0627\u0631 \u0641\u0648\u0627\u062A\u064A\u0631 \u0644\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062A (",
@@ -18817,6 +18985,8 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
             " \u0637\u0644\u0628 #",
             o.n,
             " \xB7 ",
+            fmtDay(o.ts),
+            " ",
             o.time
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: egp2(o.total) })
@@ -19280,50 +19450,6 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       ] })
     ] });
   }
-  function HoursPage({ r, bump }) {
-    const h2 = hoursOf(r);
-    const st3 = openState(r);
-    const set = (x2) => {
-      hoursStore[r] = { ...h2, ...x2 };
-      bump();
-    };
-    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
-        "\u{1F552} \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0639\u0645\u0644 \xB7 ",
-        rOf(r).name
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: '\u062D\u062F\u062F \u0645\u0648\u0627\u0639\u064A\u062F \u0641\u062A\u062D \u0648\u0642\u0641\u0644 \u0645\u0637\u0639\u0645\u0643. \u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u064A\u0634\u0648\u0641 "\u0645\u0641\u062A\u0648\u062D" \u0623\u0648 "\u0645\u063A\u0644\u0642" \u0641\u064A \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0648\u0641\u064A \u0635\u0641\u062D\u0629 \u0627\u0644\u0645\u0637\u0639\u0645\u060C \u0648\u0628\u064A\u062A\u0646\u0628\u0647 \u0644\u0648 \u0628\u064A\u0637\u0644\u0628 \u0648\u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0642\u0641\u0648\u0644.' }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: st3.open ? "rs-open" : "rs-closed", children: [
-          st3.open ? "\u{1F7E2}" : "\u{1F534}",
-          " \u0627\u0644\u062D\u0627\u0644\u0629 \u062F\u0644\u0648\u0642\u062A\u064A: ",
-          st3.text
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: !h2.allDay ? "is-on" : "", onClick: () => set({ allDay: false }), children: "\u0645\u0648\u0627\u0639\u064A\u062F \u0645\u062D\u062F\u062F\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: h2.allDay ? "is-on" : "", onClick: () => set({ allDay: true }), children: "24 \u0633\u0627\u0639\u0629" })
-        ] }),
-        !h2.allDay && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0628\u064A\u0641\u062A\u062D" }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { type: "time", value: h2.from, onChange: (e3) => e3.target.value && set({ from: e3.target.value }) })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0628\u064A\u0642\u0641\u0644" }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { type: "time", value: h2.to, onChange: (e3) => e3.target.value && set({ to: e3.target.value }) })
-          ] })
-        ] }),
-        !h2.allDay && h2.to <= h2.from && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0642\u0641\u0644 \u0628\u0639\u062F \u0645\u0646\u062A\u0635\u0641 \u0627\u0644\u0644\u064A\u0644 (\u0628\u064A\u0642\u0641\u0644 \u062A\u0627\u0646\u064A \u064A\u0648\u0645 \u0627\u0644\u0635\u0628\u062D)." }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0625\u062C\u0627\u0632\u0629 \u0623\u0633\u0628\u0648\u0639\u064A\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("select", { value: String(h2.off), onChange: (e3) => set({ off: Number(e3.target.value) }), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("option", { value: "-1", children: "\u0645\u0641\u064A\u0634 \u0625\u062C\u0627\u0632\u0629" }),
-            dayNames.map((n, i) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("option", { value: i, children: n }, i))
-          ] })
-        ] })
-      ] })
-    ] });
-  }
   function Reqs({ reqs, approve, reject }) {
     const [f2, setF] = (0, import_react35.useState)("pending");
     const list = reqs.filter((x2) => x2.status === f2);
@@ -19701,20 +19827,20 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PromoSection, { r: p.r, bump: p.bump })
     ] });
   }
-  function Platform({ bookings, orders, reqs, svcs, ratings, go: go2, perms, setPerm, staff, setStaff, bump }) {
+  function Platform({ bookings, orders, reqs, svcs, ratings, go: go2, perms, setPerm, staff, setStaff, bump, x: x2, setX }) {
     const [openP, setOpenP] = (0, import_react35.useState)(null);
     void perms;
-    const nStaff = (id2) => staff.filter((x2) => (x2.r ?? "") === (restaurants.find((y) => y.id === id2)?.custom ? id2 : "") && x2.role !== "admin").length;
+    const nStaff = (id2) => staff.filter((x3) => (x3.r ?? "") === (restaurants.find((y) => y.id === id2)?.custom ? id2 : "") && x3.role !== "admin").length;
     const live2 = restaurants;
-    const pend = reqs.filter((x2) => x2.status === "pending"), rej = reqs.filter((x2) => x2.status === "rejected");
+    const pend = reqs.filter((x3) => x3.status === "pending"), rej = reqs.filter((x3) => x3.status === "rejected");
     const rev = orders.reduce((q3, o) => q3 + o.total, 0);
     const avg = (id2) => {
-      const l2 = ratings.filter((x2) => x2.r === id2);
-      return l2.length ? (l2.reduce((q3, x2) => q3 + ratingOverall(x2), 0) / l2.length).toFixed(1) : "-";
+      const l2 = ratings.filter((x3) => x3.r === id2);
+      return l2.length ? (l2.reduce((q3, x3) => q3 + ratingOverall(x3), 0) / l2.length).toFixed(1) : "-";
     };
     const rows = [
-      ...live2.map((x2) => ({ k: x2.id, name: `${x2.emoji} ${x2.name}`, kind: x2.kind, gov: "\u0633\u0648\u0647\u0627\u062C", phone: x2.phone ?? "-", code: x2.code ?? "-", st: "approved", id: x2.id, tag: x2.custom ? "" : " (\u062A\u062C\u0631\u064A\u0628\u064A)" })),
-      ...reqs.filter((x2) => x2.status !== "approved").map((x2) => ({ k: x2.id, name: `\u{1F3EA} ${x2.name}`, kind: x2.kind, gov: x2.gov, phone: x2.phone, code: "-", st: x2.status, id: "", tag: "" }))
+      ...live2.map((x3) => ({ k: x3.id, name: `${x3.emoji} ${x3.name}`, kind: x3.kind, gov: "\u0633\u0648\u0647\u0627\u062C", phone: x3.phone ?? "-", code: x3.code ?? "-", st: "approved", id: x3.id, tag: x3.custom ? "" : " (\u062A\u062C\u0631\u064A\u0628\u064A)" })),
+      ...reqs.filter((x3) => x3.status !== "approved").map((x3) => ({ k: x3.id, name: `\u{1F3EA} ${x3.name}`, kind: x3.kind, gov: x3.gov, phone: x3.phone, code: "-", st: x3.status, id: "", tag: "" }))
     ];
     const stl = { pending: "\u23F3 \u0642\u064A\u062F \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629", approved: "\u2705 \u0645\u0639\u062A\u0645\u062F", rejected: "\u274C \u0645\u0631\u0641\u0648\u0636" };
     if (openP) return /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(RestDetail, { id: openP, orders, bookings, ratings, staff, setStaff, bump, setPerm, back: () => setOpenP(null) });
@@ -19749,8 +19875,15 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0637\u0644\u0628\u0627\u062A \u062E\u062F\u0645\u0627\u062A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: svcs.filter((x2) => x2.status === "new").length })
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: svcs.filter((x3) => x3.status === "new").length })
         ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: "\u{1F4AC} \u0648\u0627\u062A\u0633\u0627\u0628 \u0645\u0639 \u0643\u0644 \u0637\u0644\u0628 (\u0639\u0644\u0649 \u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0645\u0646\u0635\u0629)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", role: "switch", "aria-checked": !!x2.waAll, className: "rs-feat" + (x2.waAll ? " is-on" : ""), onClick: () => setX((s) => ({ ...s, waAll: !s.waAll })), children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: x2.waAll ? "\u0645\u0641\u0639\u0651\u0644" : "\u0645\u0642\u0641\u0648\u0644" }) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0644\u0645\u0627 \u064A\u062A\u0641\u0639\u0651\u0644\u060C \u0623\u064A \u0637\u0644\u0628 \u062C\u062F\u064A\u062F \u0645\u0646 \u0623\u064A \u0645\u0637\u0639\u0645 \u0628\u064A\u0628\u0639\u062A \u0644\u0644\u0639\u0645\u064A\u0644 \u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u062A\u0641\u0627\u0635\u064A\u0644\u0647. \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A \u0645\u0642\u0641\u0648\u0644. \u0627\u0644\u062A\u062D\u0643\u0645 \u0647\u0646\u0627 \u0628\u0633\u060C \u0645\u0634 \u0639\u0646\u062F \u0627\u0644\u0645\u0637\u0627\u0639\u0645." })
       ] }),
       pend.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-card", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
@@ -19765,49 +19898,49 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         rows.length,
         ")"
       ] }),
-      rows.map((x2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+      rows.map((x3) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
-            x2.name,
-            x2.tag
+            x3.name,
+            x3.tag
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-badge", children: stl[x2.st] })
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-badge", children: stl[x3.st] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
-          x2.kind,
+          x3.kind,
           " \xB7 ",
-          x2.gov,
+          x3.gov,
           " \xB7 ",
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("bdi", { dir: "ltr", children: x2.phone })
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("bdi", { dir: "ltr", children: x3.phone })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", children: [
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0643\u0648\u062F \u0627\u0644\u0645\u0637\u0639\u0645 (ID)" }),
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("bdi", { dir: "ltr", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: x2.code }) })
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("bdi", { dir: "ltr", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: x3.code }) })
         ] }),
-        x2.id && (() => {
-          const pm = permOf(x2.id);
+        x3.id && (() => {
+          const pm = permOf(x3.id);
           return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
             /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
               "\u{1F465} ",
-              nStaff(x2.id),
+              nStaff(x3.id),
               " / ",
               pm.staffMax,
               " \u0645\u0648\u0638\u0641",
-              restaurants.find((y) => y.id === x2.id)?.custom ? "" : " (\u0641\u0631\u064A\u0642 \u0645\u0634\u062A\u0631\u0643 \u0644\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629)",
+              restaurants.find((y) => y.id === x3.id)?.custom ? "" : " (\u0641\u0631\u064A\u0642 \u0645\u0634\u062A\u0631\u0643 \u0644\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629)",
               " \xB7 ",
               pm.active ? "\u{1F7E2} \u0646\u0634\u0637" : "\u26D4 \u0645\u0648\u0642\u0648\u0641"
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", onClick: () => setOpenP(x2.id), children: "\u{1F4C8} \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0637\u0639\u0645 \u0648\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A" })
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", onClick: () => setOpenP(x3.id), children: "\u{1F4C8} \u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0645\u0637\u0639\u0645 \u0648\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A" })
           ] });
         })(),
-        x2.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
-          orders.filter((o) => o.r === x2.id).length,
+        x3.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          orders.filter((o) => o.r === x3.id).length,
           " \u0637\u0644\u0628 \xB7 ",
-          egp2(orders.filter((o) => o.r === x2.id).reduce((q3, o) => q3 + o.total, 0)),
+          egp2(orders.filter((o) => o.r === x3.id).reduce((q3, o) => q3 + o.total, 0)),
           " \xB7 \u062A\u0642\u064A\u064A\u0645 ",
-          avg(x2.id)
+          avg(x3.id)
         ] })
-      ] }, x2.k))
+      ] }, x3.k))
     ] });
   }
   function Calc({ d, upd }) {
@@ -21071,10 +21204,506 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       ] }, i)) })
     ] });
   }
+  function TableSettings(p) {
+    const deposit = p.deposit[p.r];
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u{1F4C5} \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u062D\u062C\u0632 \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          "\u0644\u0645\u0637\u0639\u0645 ",
+          rOf(p.r).name,
+          ". \u0627\u0644\u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0638\u0647\u0631 \u0644\u0644\u0639\u0645\u064A\u0644 \u0641\u0648\u0631\u064B\u0627."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: bookCfg(p.r).on ? "is-on" : "", onClick: () => {
+            bookStore[p.r] = { ...bookCfg(p.r), on: true };
+            p.bump();
+          }, children: "\u0627\u0644\u062D\u062C\u0632 \u0634\u063A\u0627\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: !bookCfg(p.r).on ? "is-on" : "", onClick: () => {
+            bookStore[p.r] = { ...bookCfg(p.r), on: false };
+            p.bump();
+          }, children: "\u0627\u0644\u062D\u062C\u0632 \u0645\u0642\u0641\u0648\u0644" })
+        ] }),
+        bookCfg(p.r).on ? /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062D\u062C\u0632" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: bookCfg(p.r).mode === "table" ? "is-on" : "", onClick: () => {
+              bookStore[p.r] = { ...bookCfg(p.r), mode: "table" };
+              p.bump();
+            }, children: "\u{1FA91} \u062D\u062C\u0632 \u0628\u0637\u0627\u0648\u0644\u0629 \u0645\u062D\u062F\u062F\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: bookCfg(p.r).mode === "free" ? "is-on" : "", onClick: () => {
+              bookStore[p.r] = { ...bookCfg(p.r), mode: "free" };
+              p.bump();
+            }, children: "\u{1F37D}\uFE0F \u062D\u062C\u0632 \u0623\u0643\u0644 \u0645\u0633\u0628\u0642 \u0645\u0646 \u063A\u064A\u0631 \u0637\u0627\u0648\u0644\u0629" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: bookCfg(p.r).mode === "table" ? '\u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u064A\u062E\u062A\u0627\u0631 \u064A\u0648\u0645 \u0648\u0645\u064A\u0639\u0627\u062F \u0648\u0637\u0627\u0648\u0644\u0629\u060C \u0648\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0627\u0644\u0645\u062D\u062C\u0648\u0632\u0629 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0645\u064A\u0639\u0627\u062F \u0628\u062A\u0638\u0647\u0631 \u0644\u0628\u0627\u0642\u064A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 "\u0645\u062D\u062C\u0648\u0632\u0629" \u0648\u0645\u0628\u062A\u062A\u062D\u062C\u0632\u0634 \u0645\u0631\u062A\u064A\u0646.' : "\u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u064A\u062D\u062C\u0632 \u0623\u0643\u0644 \u0648\u0645\u064A\u0639\u0627\u062F \u0648\u0635\u0648\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u062E\u062A\u0627\u0631 \u0637\u0627\u0648\u0644\u0629\u060C \u0648\u0627\u0646\u062A \u0628\u062A\u062D\u062F\u062F \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0644\u0645\u0627 \u064A\u0648\u0635\u0644." }),
+          bookCfg(p.r).mode === "table" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A \u0648\u0633\u0639\u062A\u0647\u0627 (\u0623\u0642\u0635\u0649 \u0639\u062F\u062F \u0623\u0634\u062E\u0627\u0635 \u0644\u0643\u0644 \u0637\u0627\u0648\u0644\u0629). \u0623\u064A \u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0638\u0647\u0631 \u0639\u0646\u062F \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0641\u064A \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0641\u0648\u0631\u064B\u0627." }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-caps", children: capsOf(p.r).map((c, i) => c > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-cap", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
+                "\u0637\u0627\u0648\u0644\u0629 ",
+                i + 1
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-step", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u0625\u0646\u0642\u0627\u0635", onClick: () => {
+                  const cs2 = [...capsOf(p.r)];
+                  cs2[i] = Math.max(1, c - 1);
+                  p.setCaps(p.r, cs2);
+                }, children: "\u2212" }),
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: c }),
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u0632\u064A\u0627\u062F\u0629", onClick: () => {
+                  const cs2 = [...capsOf(p.r)];
+                  cs2[i] = Math.min(20, c + 1);
+                  p.setCaps(p.r, cs2);
+                }, children: "+" }),
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u062D\u0630\u0641 \u0627\u0644\u0637\u0627\u0648\u0644\u0629", onClick: () => {
+                  if (tablesOf(p.r).length <= 1) return;
+                  const cs2 = [...capsOf(p.r)];
+                  cs2[i] = 0;
+                  p.setCaps(p.r, cs2);
+                }, children: "\u{1F5D1}\uFE0F" })
+              ] })
+            ] }, i)) }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", style: { width: "auto" }, onClick: () => {
+              const cs2 = [...capsOf(p.r)];
+              if (tablesOf(p.r).length >= 30) return;
+              const z3 = cs2.indexOf(0);
+              if (z3 >= 0) cs2[z3] = 4;
+              else cs2.push(4);
+              p.setCaps(p.r, cs2);
+            }, children: "\u2795 \u0625\u0636\u0627\u0641\u0629 \u0637\u0627\u0648\u0644\u0629 (\u0664 \u0623\u0634\u062E\u0627\u0635)" }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+              "\u0639\u062F\u062F \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A: ",
+              tablesOf(p.r).length,
+              ". \u062D\u0630\u0641 \u0637\u0627\u0648\u0644\u0629 \u0639\u0644\u064A\u0647\u0627 \u062D\u062C\u0632 \u062C\u0627\u064A: \u0627\u0644\u062D\u062C\u0632 \u0646\u0641\u0633\u0647 \u0628\u064A\u0641\u0636\u0644\u060C \u0641\u0644\u063A\u064A\u0647 \u0627\u0644\u0623\u0648\u0644 \u0644\u0648 \u0645\u0634 \u0639\u0627\u064A\u0632\u0647."
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+              [2, 4, 6].map((n) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", onClick: () => p.setCaps(p.r, capsOf(p.r).map((c) => c > 0 ? n : 0)), children: [
+                "\u0643\u0644 \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A ",
+                n,
+                " \u0623\u0634\u062E\u0627\u0635"
+              ] }, n)),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => p.setCaps(p.r, [...DEFCAPS]), children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u062A\u0648\u0632\u064A\u0639 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A" })
+            ] })
+          ] })
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-warn", children: '\u0627\u0644\u062D\u062C\u0632 \u0645\u0642\u0641\u0648\u0644: \u0632\u0631\u0627\u0631 "\u0627\u062D\u062C\u0632 \u0637\u0627\u0648\u0644\u0629" \u0645\u062E\u0641\u064A \u0639\u0646 \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0641\u064A \u0645\u0637\u0639\u0645\u0643.' })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0639\u0631\u0628\u0648\u0646" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          "\u0644\u0645\u0637\u0639\u0645 ",
+          rOf(p.r).name,
+          ". \u0627\u0644\u062A\u063A\u064A\u064A\u0631 \u0628\u064A\u0633\u0631\u064A \u0639\u0644\u0649 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0628\u0633."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: deposit.on ? "is-on" : "", onClick: () => p.setDeposit(p.r, { ...deposit, on: true }), children: "\u0627\u0644\u0639\u0631\u0628\u0648\u0646 \u0634\u063A\u0627\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: !deposit.on ? "is-on" : "", onClick: () => p.setDeposit(p.r, { ...deposit, on: false }), children: "\u0627\u0644\u0639\u0631\u0628\u0648\u0646 \u0645\u062A\u0648\u0642\u0641" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0627\u0644\u0645\u0628\u0644\u063A \u0644\u0644\u0641\u0631\u062F" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-step", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => p.setDeposit(p.r, { ...deposit, amt: Math.max(10, deposit.amt - 10) }), "aria-label": "\u0625\u0646\u0642\u0627\u0635", children: "\u2212" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: deposit.amt }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => p.setDeposit(p.r, { ...deposit, amt: Math.min(200, deposit.amt + 10) }), "aria-label": "\u0632\u064A\u0627\u062F\u0629", children: "+" })
+          ] })
+        ] })
+      ] })
+    ] });
+  }
+  var DAYMS = 864e5;
+  var fmtDay = (t) => new Date(t ?? Date.now()).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  var fmtSec = (t) => new Date(t).toLocaleString("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  var inRange = (t, d1, d2) => {
+    const a = d1 ? (/* @__PURE__ */ new Date(d1 + "T00:00:00")).getTime() : -Infinity;
+    const b = d2 ? (/* @__PURE__ */ new Date(d2 + "T23:59:59")).getTime() : d1 ? (/* @__PURE__ */ new Date(d1 + "T23:59:59")).getTime() : Infinity;
+    return t >= a && t <= b;
+  };
+  function DateRange({ d1, d2, set1, set2 }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-calbar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u{1F4C5} \u0645\u0646 \u064A\u0648\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { type: "date", value: d1, onChange: (e3) => set1(e3.target.value) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0625\u0644\u0649 \u064A\u0648\u0645 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { type: "date", value: d2, min: d1 || void 0, onChange: (e3) => set2(e3.target.value) })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => {
+          const t = iso(/* @__PURE__ */ new Date());
+          set1(t);
+          set2(t);
+        }, children: "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => {
+          set1(iso(new Date(Date.now() - 6 * DAYMS)));
+          set2(iso(/* @__PURE__ */ new Date()));
+        }, children: "\u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => {
+          set1(iso(new Date(Date.now() - 29 * DAYMS)));
+          set2(iso(/* @__PURE__ */ new Date()));
+        }, children: "\u0622\u062E\u0631 \u0663\u0660 \u064A\u0648\u0645" }),
+        (d1 || d2) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-fclear", onClick: () => {
+          set1("");
+          set2("");
+        }, children: "\u0645\u0633\u062D \u0627\u0644\u0641\u0644\u062A\u0631" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: d1 ? d2 && d2 !== d1 ? `\u0645\u0646 ${d1} \u0625\u0644\u0649 ${d2}` : `\u064A\u0648\u0645 ${d1}` : "\u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645" })
+    ] });
+  }
+  function LoginLog({ list }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card rs-soft", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: "\u{1F558} \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u0627\u0644\u062E\u0631\u0648\u062C" }),
+      list.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0645\u0641\u064A\u0634 \u062F\u062E\u0648\u0644 \u0645\u062A\u0633\u062C\u0644 \u0644\u0633\u0647." }),
+      list.slice(0, 30).map((l2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-line", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-lg-in", children: [
+          "\u2B07\uFE0F \u062F\u062E\u0648\u0644: ",
+          fmtSec(l2.inAt)
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: l2.outAt ? "rs-lg-out" : "rs-mut", children: [
+          "\u2B06\uFE0F \u062E\u0631\u0648\u062C: ",
+          l2.outAt ? fmtSec(l2.outAt) : "\u0644\u0633\u0647 \u0634\u063A\u0627\u0644 (\u0645\u0627 \u0633\u062C\u0651\u0644\u0634 \u062E\u0631\u0648\u062C)"
+        ] })
+      ] }, l2.id))
+    ] });
+  }
+  function WaitSwitch({ r, br: br2, x: x2, setX, who }) {
+    const keys2 = br2 ? [waitKey(r, br2)] : [r, ...branchesOf(r).map((b) => waitKey(r, b.id))];
+    const on2 = !!x2.wait?.[keys2[0]];
+    const t = (/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    const toggle = () => setX((s) => {
+      const w2 = { ...s.wait };
+      keys2.forEach((k3) => {
+        w2[k3] = !on2;
+      });
+      return { ...s, wait: w2, acts: [{ id: "a" + Date.now(), r, who, what: on2 ? "\u0648\u0642\u0651\u0641 \u0648\u0636\u0639 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 (\u0627\u0644\u0635\u0627\u0644\u0629 \u0641\u0627\u0636\u064A\u0629)" : "\u0641\u0639\u0651\u0644 \u0648\u0636\u0639 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 (\u0627\u0644\u0635\u0627\u0644\u0629 \u0645\u0632\u062F\u062D\u0645\u0629)", ts: t }, ...s.acts] };
+    });
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: "\u{1F6A6} \u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 (\u0645\u0632\u062F\u062D\u0645)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", role: "switch", "aria-checked": on2, className: "rs-feat" + (on2 ? " is-on" : ""), onClick: toggle, children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: on2 ? "\u0634\u063A\u0627\u0644" : "\u0645\u0642\u0641\u0648\u0644" }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: on2 ? "\u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0627\u0644\u0644\u064A \u0628\u064A\u0637\u0644\u0628\u0648\u0627 \u0623\u0643\u0644 \u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645 \u0623\u0648 \u0628\u064A\u062D\u062C\u0632\u0648\u0627 \u062A\u0631\u0627\u0628\u064A\u0632\u0629 \u0628\u064A\u062F\u062E\u0644\u0648\u0627 \u0642\u0627\u064A\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 \u0628\u0631\u0633\u0627\u0644\u0629. \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A." : "\u0627\u0642\u0641\u0644\u0647 \u0644\u0645\u0627 \u0627\u0644\u0635\u0627\u0644\u0629 \u062A\u0641\u0636\u0649. \u0648\u062F\u0647 \u0645\u062A\u0627\u062D \u0644\u0644\u0625\u062F\u0627\u0631\u0629 \u0648\u0645\u062F\u064A\u0631 \u0627\u0644\u0641\u0631\u0639 \u0648\u0645\u062F\u064A\u0631 \u0627\u0644\u0635\u0627\u0644\u0629 \u0628\u0633." })
+    ] });
+  }
+  function OpsPage({ p }) {
+    const br2 = p.brX || void 0;
+    const q3 = p.x.waits.filter((w2) => w2.r === p.r && w2.status === "waiting").length;
+    const full = tablesFull(p.allOrds ?? p.ords, p.r, br2);
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u{1F6A6} \u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0648\u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A" }),
+      full && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-warn", children: [
+        "\u{1F514} \u062A\u0646\u0628\u064A\u0647: \u0643\u0644 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0627\u062A \u0645\u0645\u062A\u0644\u0626\u0629 \u062F\u0644\u0648\u0642\u062A\u064A",
+        q3 ? ` \u0648\u0641\u064A ${q3} \u0641\u064A \u0642\u0627\u064A\u0645\u0629 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631` : "",
+        ". \u0641\u0643\u0651\u0631 \u062A\u0641\u0639\u0651\u0644 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631."
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WaitSwitch, { r: p.r, br: br2, x: p.x, setX: p.setX, who: p.who }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(BusyPage, { r: p.r, x: p.x, setX: p.setX, who: p.who }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WaitPage, { r: p.r, x: p.x, setX: p.setX, who: p.who }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TableSettings, { ...p }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(WeekHours, { r: p.r, br: br2, x: p.x, setX: p.setX })
+    ] });
+  }
+  var WD_NAMES = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062A\u0646\u064A\u0646", "\u0627\u0644\u062A\u0644\u0627\u062A", "\u0627\u0644\u0623\u0631\u0628\u0639", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+  function WeekHours({ r, br: br2, x: x2, setX }) {
+    const key = br2 ? r + ":" + br2 : r;
+    const base = hoursOf(r);
+    const cur = x2.wh?.[key] ?? WD_NAMES.map((_2, i) => ({ on: base.allDay || base.off !== i, from: base.from, to: base.to }));
+    const upd = (i, v) => setX((s) => ({ ...s, wh: { ...s.wh ?? {}, [key]: cur.map((d, j) => j === i ? { ...d, ...v } : d) } }));
+    const same = (v) => setX((s) => ({ ...s, wh: { ...s.wh ?? {}, [key]: cur.map((d) => ({ ...d, ...v })) } }));
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
+        "\u{1F552} \u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0639\u0645\u0644 \u0644\u0643\u0644 \u064A\u0648\u0645",
+        br2 ? ` \xB7 ${branchOf(r, br2)?.name ?? ""}` : ""
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          br2 ? "\u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0641\u0631\u0639 \u062F\u0647." : "\u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0645\u0637\u0639\u0645 (\u0648\u0644\u0648 \u0627\u062E\u062A\u0631\u062A \u0641\u0631\u0639 \u0645\u0646 \u0641\u0648\u0642 \u0628\u062A\u062A\u062D\u062F\u062F \u0644\u0647 \u0644\u0648\u062D\u062F\u0647).",
+          " \u0627\u0644\u0639\u0645\u064A\u0644 \u0628\u064A\u0634\u0648\u0641 \u0645\u0641\u062A\u0648\u062D \u0623\u0648 \u0645\u063A\u0644\u0642 \u0639\u0644\u0649 \u062D\u0633\u0628 \u064A\u0648\u0645 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647."
+        ] }),
+        cur.map((d, i) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row rs-line", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", role: "switch", "aria-checked": d.on, className: "rs-feat" + (d.on ? " is-on" : ""), onClick: () => upd(i, { on: !d.on }), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: WD_NAMES[i] }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("i", { "aria-hidden": true, children: d.on ? "\u0634\u063A\u0627\u0644" : "\u0625\u062C\u0627\u0632\u0629" })
+          ] }),
+          d.on && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-sched-row", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { type: "time", value: d.from, onChange: (e3) => e3.target.value && upd(i, { from: e3.target.value }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { type: "time", value: d.to, onChange: (e3) => e3.target.value && upd(i, { to: e3.target.value }) })
+          ] })
+        ] }, i)),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => same({ from: cur[0].from, to: cur[0].to }), children: "\u0637\u0628\u0651\u0642 \u0645\u064A\u0639\u0627\u062F \u0627\u0644\u0623\u062D\u062F \u0639\u0644\u0649 \u0643\u0644 \u0627\u0644\u0623\u064A\u0627\u0645" }) })
+      ] })
+    ] });
+  }
+  function DriverScreen({ ords, me: me3, adv }) {
+    const list = ords.filter((o) => o.stage < 4 && (!o.driver || o.driver === me3.name || o.stage >= 2));
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
+        "\u{1F6F5} \u062A\u0648\u0635\u064A\u0644\u0627\u062A\u064A (",
+        list.length,
+        ")"
+      ] }),
+      list.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Empty, { t: "\u0645\u0641\u064A\u0634 \u062A\u0648\u0635\u064A\u0644\u0627\u062A \u062F\u0644\u0648\u0642\u062A\u064A." }),
+      list.map((o) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
+            "\u0637\u0644\u0628 #",
+            o.n,
+            " \xB7 ",
+            o.cust
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: egp2(o.total) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          "\u{1F4CD} ",
+          o.detail
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          "\u0627\u0644\u062F\u0641\u0639: ",
+          o.paid || o.pay === "app" ? "\u0645\u062F\u0641\u0648\u0639" : "\u0643\u0627\u0634 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-stagechip", children: stNames("delivery")[o.stage] }),
+          o.stage >= 2 && o.stage < 4 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-next", onClick: () => adv(o), children: o.stage === 2 ? "\u0627\u0633\u062A\u0644\u0645\u062A \u0627\u0644\u0637\u0644\u0628 \u0648\u062E\u0631\u062C\u062A" : "\u062A\u0645 \u0627\u0644\u062A\u0633\u0644\u064A\u0645" })
+        ] })
+      ] }, o.n))
+    ] });
+  }
+  function ShiftScreen({ me: me3, role, logins }) {
+    const mine = logins.filter((l2) => l2.sid === me3.id).slice(0, 5);
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u23F1\uFE0F \u0648\u0631\u062F\u062A\u064A" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
+          me3.name,
+          " \xB7 ",
+          role
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: '\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643. \u0648\u0631\u062F\u062A\u0643 \u0634\u063A\u0627\u0644\u0629\u060C \u0648\u062A\u0633\u062C\u064A\u0644 \u062F\u062E\u0648\u0644\u0643 \u0648\u062E\u0631\u0648\u062C\u0643 \u0628\u064A\u0648\u0635\u0644 \u0644\u0644\u0625\u062F\u0627\u0631\u0629 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627. \u0644\u0645\u0627 \u062A\u062E\u0644\u0651\u0635 \u0627\u0636\u063A\u0637 "\u{1F512} \u062E\u0631\u0648\u062C" \u0641\u0648\u0642.' })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: "\u0622\u062E\u0631 \u062F\u062E\u0648\u0644" }),
+        mine.map((l2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          "\u2B07\uFE0F ",
+          fmtSec(l2.inAt),
+          l2.outAt ? ` \xB7 \u2B06\uFE0F ${fmtSec(l2.outAt)}` : " \xB7 \u0634\u063A\u0627\u0644"
+        ] }, l2.id))
+      ] })
+    ] });
+  }
+  function RatesHub({ p }) {
+    const [t, setT] = (0, import_react35.useState)("r");
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-subtabs", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: t === "r" ? "is-on" : "", onClick: () => setT("r"), children: "\u2B50 \u0627\u0644\u062A\u0642\u064A\u064A\u0645\u0627\u062A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: t === "c" ? "is-on" : "", onClick: () => setT("c"), children: "\u{1F4E3} \u0627\u0644\u0634\u0643\u0627\u0648\u0649" })
+      ] }),
+      t === "r" ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Rates, { r: p.r, ratings: p.ratings, setRatings: p.setRatings, platform: !p.owner }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(ComplaintsInbox, { r: p.r, x: p.x, setX: p.setX, who: p.who, all: !p.owner })
+    ] });
+  }
+  function MenuHub({ p }) {
+    const [t, setT] = (0, import_react35.useState)("m");
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      p.owner && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-subtabs", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: t === "m" ? "is-on" : "", onClick: () => setT("m"), children: "\u{1F37D}\uFE0F \u0627\u0644\u0623\u0637\u0628\u0627\u0642" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: t === "t" ? "is-on" : "", onClick: () => setT("t"), children: "\u{1F3A8} \u0642\u0648\u0627\u0644\u0628 \u0627\u0644\u0645\u0646\u064A\u0648" })
+      ] }),
+      t === "m" || !p.owner ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(MenuPage, { r: p.r, bump: p.bump }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TplPage, { r: p.r, bump: p.bump })
+    ] });
+  }
+  var dayKey = (t) => iso(new Date(t));
+  function ReportsHub({ p }) {
+    const [t, setT] = (0, import_react35.useState)("today");
+    const [per, setPer] = (0, import_react35.useState)("week");
+    const [d1, setD1] = (0, import_react35.useState)("");
+    const [d2, setD2] = (0, import_react35.useState)("");
+    const [brF, setBrF] = (0, import_react35.useState)("");
+    const [cat, setCat] = (0, import_react35.useState)("all");
+    const brs = branchesOf(p.r);
+    const a0 = per === "custom" ? d1 : iso(new Date(Date.now() - (per === "week" ? 6 : 29) * DAYMS));
+    const b0 = per === "custom" ? d2 : iso(/* @__PURE__ */ new Date());
+    const src = (p.allOrds ?? p.ords).filter((o) => (!brF || ordBr(o) === brF) && inRange(o.ts ?? Date.now(), a0, b0));
+    const rev = src.reduce((q3, o) => q3 + o.total, 0);
+    const exp = p.exps.filter((e3) => e3.r === p.r && (!a0 || e3.date >= a0) && (!b0 || e3.date <= b0)).reduce((q3, e3) => q3 + e3.amt, 0);
+    const catOf = (n) => dishes.find((d) => d.r === p.r && n.indexOf(d.name) === 0)?.cat ?? "main";
+    const cnt = {};
+    const byDay = {};
+    const byHour = {};
+    const byType = {};
+    src.forEach((o) => {
+      byDay[dayKey(o.ts ?? Date.now())] = (byDay[dayKey(o.ts ?? Date.now())] ?? 0) + o.total;
+      const h2 = new Date(o.ts ?? Date.now()).getHours();
+      byHour[h2] = (byHour[h2] ?? 0) + 1;
+      byType[typeName[o.type]] = (byType[typeName[o.type]] ?? 0) + o.total;
+      o.lines.forEach((l2) => {
+        if (l2.p > 0 && (cat === "all" || catOf(l2.n) === cat)) cnt[l2.n] = (cnt[l2.n] ?? 0) + l2.q;
+      });
+    });
+    const top = Object.entries(cnt).sort((x2, y) => y[1] - x2[1]).slice(0, 8);
+    const days2 = Object.entries(byDay).sort((x2, y) => x2[0] < y[0] ? -1 : 1);
+    const mxD = Math.max(1, ...days2.map((d) => d[1]));
+    const mxT = Math.max(1, ...top.map((x2) => x2[1]));
+    const mxH = Math.max(1, ...Object.values(byHour));
+    const bar = (label, v, mx, txt) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-hbar", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: label }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("i", { style: { width: `${Math.max(3, v / mx * 55)}%` } }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: txt })
+    ] }, label);
+    const [s1, setS1] = (0, import_react35.useState)(iso(new Date(Date.now() - 6 * DAYMS)));
+    const [s2, setS2] = (0, import_react35.useState)(iso(/* @__PURE__ */ new Date()));
+    const items = p.stock.filter((s) => s.r === p.r);
+    const demo = () => {
+      const o = [];
+      items.forEach((it3, i) => {
+        for (let d = 1; d <= 14; d++) {
+          const q3 = (i * 3 + d * 5) % 6 + 1;
+          o.push({ id: `dm${it3.id}${d}`, item: it3.name, unit: it3.unit, q: q3, ts: new Date(Date.now() - d * DAYMS).setHours(12 + (i + d) % 9, (i * 7 + d * 11) % 60, 0, 0), demo: true });
+        }
+      });
+      return o;
+    };
+    const real = (p.x.usage ?? []).filter((u) => u.r === p.r).map((u) => ({ id: u.id, item: u.name, unit: u.unit, q: u.q, ts: u.ts, demo: false }));
+    const use = [...real, ...demo()].filter((u) => inRange(u.ts, s1, s2)).sort((x2, y) => y.ts - x2.ts);
+    const grpD = {};
+    use.forEach((u) => {
+      (grpD[dayKey(u.ts)] ??= []).push(u);
+    });
+    const wl2 = p.waste.filter((w2) => w2.r === p.r && inRange(w2.ts ?? Date.now(), s1, s2)).sort((x2, y) => (y.ts ?? 0) - (x2.ts ?? 0));
+    const wd2 = {};
+    wl2.forEach((w2) => {
+      (wd2[dayKey(w2.ts ?? Date.now())] ??= []).push(w2);
+    });
+    const tm = (ts2) => new Date(ts2).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u{1F4C8} \u0627\u0644\u062A\u0642\u0627\u0631\u064A\u0631" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-subtabs", children: [["today", "\u{1F4CB} \u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u064A\u0648\u0645"], ["sales", "\u{1F4B0} \u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0648\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A"], ["stock", "\u{1F4E6} \u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u0627\u0644\u0645\u062E\u0632\u0648\u0646"], ["waste", "\u{1F5D1}\uFE0F \u0627\u0644\u0647\u0627\u0644\u0643"]].map(([k3, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: t === k3 ? "is-on" : "", onClick: () => setT(k3), children: l2 }, k3)) }),
+      t === "today" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(EodPage, { ...p }),
+      t === "sales" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: [["week", "\u0622\u062E\u0631 \u0667 \u0623\u064A\u0627\u0645"], ["month", "\u0622\u062E\u0631 \u0663\u0660 \u064A\u0648\u0645"], ["custom", "\u062A\u0627\u0631\u064A\u062E \u0645\u062D\u062F\u062F"]].map(([k3, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: per === k3 ? "is-on" : "", onClick: () => setPer(k3), children: l2 }, k3)) }),
+          per === "custom" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(DateRange, { d1, d2, set1: setD1, set2: setD2 }),
+          brs.length > 0 && !p.lockBr && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: !brF ? "is-on" : "", onClick: () => setBrF(""), children: "\u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639" }),
+            brs.map((b) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: brF === b.id ? "is-on" : "", onClick: () => setBrF(b.id), children: b.name }, b.id))
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: [["all", "\u0643\u0644 \u0627\u0644\u0623\u0635\u0646\u0627\u0641"], ["main", "\u0631\u0626\u064A\u0633\u064A"], ["side", "\u062C\u0627\u0646\u0628\u064A"], ["drink", "\u0645\u0634\u0631\u0648\u0628\u0627\u062A"]].map(([k3, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: cat === k3 ? "is-on" : "", onClick: () => setCat(k3), children: l2 }, k3)) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-kpis", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: rev.toLocaleString("en-US") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: exp.toLocaleString("en-US") })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-good", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0627\u0644\u0635\u0627\u0641\u064A" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: (rev - exp).toLocaleString("en-US") })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+          src.length,
+          " \u0637\u0644\u0628 \u0641\u064A \u0627\u0644\u0641\u062A\u0631\u0629. \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u062D\u0642\u064A\u0642\u064A\u0629 \u0645\u0646 \u0627\u0644\u062A\u062C\u0631\u0628\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A \u0645\u0646 \u0627\u0644\u0644\u064A \u0627\u062A\u0633\u062C\u0644."
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0643\u0644 \u064A\u0648\u0645" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+          days2.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0645\u0641\u064A\u0634 \u0645\u0628\u064A\u0639\u0627\u062A \u0641\u064A \u0627\u0644\u0641\u062A\u0631\u0629 \u062F\u064A." }),
+          days2.map(([d, v]) => bar(d.slice(5), v, mxD, egp2(v)))
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0627\u0644\u0623\u0643\u062B\u0631 \u0645\u0628\u064A\u0639\u064B\u0627" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+          top.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0645\u0641\u064A\u0634 \u0623\u0635\u0646\u0627\u0641." }),
+          top.map(([n, q3]) => bar(n, q3, mxT, String(q3)))
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0633\u0627\u0639\u0627\u062A \u0627\u0644\u0630\u0631\u0648\u0629 (\u0639\u062F\u062F \u0627\u0644\u0637\u0644\u0628\u0627\u062A)" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-card", children: Object.entries(byHour).sort((x2, y) => Number(x2[0]) - Number(y[0])).map(([h2, v]) => bar(h2 + ":00", v, mxH, String(v))) }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u062D\u0633\u0628 \u0646\u0648\u0639 \u0627\u0644\u0637\u0644\u0628" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-card", children: Object.entries(byType).map(([k3, v]) => bar(k3, v, Math.max(1, ...Object.values(byType)), egp2(v))) }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips rs-noprint", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => {
+          try {
+            window.print();
+          } catch {
+          }
+        }, children: "\u{1F5A8}\uFE0F \u0627\u0637\u0628\u0639 / \u0627\u062D\u0641\u0638 PDF" }) })
+      ] }),
+      t === "stock" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(DateRange, { d1: s1, d2: s2, set1: setS1, set2: setS2 }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0643\u0644 \u0635\u0646\u0641 \u0627\u0633\u062A\u064F\u0647\u0644\u0643 \u0643\u0627\u0645 \u0648\u0645\u062A\u0649\u060C \u064A\u0648\u0645 \u0628\u064A\u0648\u0645. \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629 \u0628\u062A\u062A\u0633\u062C\u0644 \u0623\u0648\u0644 \u0628\u0623\u0648\u0644. \u0623\u064A \u0635\u0641 \u0639\u0644\u064A\u0647 \xAB\u062A\u062C\u0631\u064A\u0628\u064A\xBB \u0647\u0648 \u0628\u064A\u0627\u0646\u0627\u062A \u0633\u0627\u0628\u0642\u0629 \u0644\u0644\u0639\u0631\u0636 \u0641\u0642\u0637." }),
+        Object.keys(grpD).length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Empty, { t: "\u0645\u0641\u064A\u0634 \u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u0641\u064A \u0627\u0644\u0641\u062A\u0631\u0629 \u062F\u064A." }),
+        Object.entries(grpD).sort((x2, y) => x2[0] < y[0] ? 1 : -1).map(([d, l2]) => {
+          const per2 = {};
+          l2.forEach((u) => {
+            const e3 = per2[u.item] ??= { q: 0, unit: u.unit, ts: [], demo: u.demo };
+            e3.q += u.q;
+            e3.ts.push(u.ts);
+          });
+          return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: fmtDay((/* @__PURE__ */ new Date(d + "T12:00:00")).getTime()) }),
+            Object.entries(per2).map(([n, e3]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-line", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
+                  n,
+                  e3.demo ? " \xB7 \u062A\u062C\u0631\u064A\u0628\u064A" : ""
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
+                  Math.round(e3.q * 100) / 100,
+                  " ",
+                  e3.unit
+                ] })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+                "\u0627\u0644\u0623\u0648\u0642\u0627\u062A: ",
+                e3.ts.sort().map(tm).join("\u060C ")
+              ] })
+            ] }, n))
+          ] }, d);
+        })
+      ] }),
+      t === "waste" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(DateRange, { d1: s1, d2: s2, set1: setS1, set2: setS2 }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-kpis", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u0639\u062F\u062F \u0627\u0644\u0628\u0646\u0648\u062F" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: wl2.length })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { children: "\u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0647\u0627\u0644\u0643" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: wl2.reduce((q3, w2) => q3 + w2.cost, 0).toLocaleString("en-US") })
+          ] })
+        ] }),
+        wl2.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Empty, { t: "\u0645\u0641\u064A\u0634 \u0647\u0627\u0644\u0643 \u0641\u064A \u0627\u0644\u0641\u062A\u0631\u0629 \u062F\u064A." }),
+        Object.entries(wd2).sort((x2, y) => x2[0] < y[0] ? 1 : -1).map(([d, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: fmtDay((/* @__PURE__ */ new Date(d + "T12:00:00")).getTime()) }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { className: "rs-red", children: egp2(l2.reduce((q3, w2) => q3 + w2.cost, 0)) })
+          ] }),
+          l2.map((w2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-line", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
+                w2.item,
+                " \xB7 ",
+                w2.qty,
+                " ",
+                w2.unit
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: egp2(w2.cost) })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-mut", children: [
+              w2.reason,
+              " \xB7 ",
+              w2.time
+            ] })
+          ] }, w2.id))
+        ] }, d))
+      ] })
+    ] });
+  }
 
   // src/App.tsx
   var import_jsx_runtime31 = __toESM(require_jsx_runtime());
-  var brSel = {};
+  var brSel = brSelD;
   var mineRef = {};
   var typeName = { dine: "\u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0637\u0639\u0645", delivery: "\u062A\u0648\u0635\u064A\u0644", pickup: "\u0627\u0633\u062A\u0644\u0627\u0645" };
   var accounts = { "01011112222": { user: { name: "\u0645\u0646\u0649 \u062D\u0633\u0646", phone: "01011112222", address: "\u0634\u0627\u0631\u0639 \u0627\u0644\u062C\u0645\u0647\u0648\u0631\u064A\u0629\u060C \u0633\u0648\u0647\u0627\u062C", gov: "\u0633\u0648\u0647\u0627\u062C" }, points: 320 } };
@@ -21135,15 +21764,15 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     }
   };
   var seedOrders = () => [
-    { n: 1005, r: "g", tip: 0, pay: "cash", paid: false, time: "9:41 \u0645", cust: "\u0633\u0627\u0631\u0629", lines: [{ n: "\u0643\u0641\u062A\u0629 \u0645\u0634\u0648\u064A\u0629", q: 2, p: 95 }], type: "pickup", total: 190, detail: "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639", stage: 0, eta: 20, base: 20 },
-    { n: 1004, r: "g", tip: 10, pay: "app", paid: true, time: "9:30 \u0645", cust: "\u0645\u0635\u0637\u0641\u0649", lines: [{ n: "\u0643\u0628\u0627\u0628 \u0645\u0634\u0643\u0644", q: 1, p: 160 }, { n: "\u0633\u0644\u0637\u0629 \u062E\u0636\u0631\u0627\u0621", q: 1, p: 20 }], type: "delivery", total: 210, detail: "\u0634\u0627\u0631\u0639 \u0627\u0644\u062A\u062D\u0631\u064A\u0631\u060C \u0627\u0644\u062F\u0642\u064A \xB7 \u0633\u0648\u0647\u0627\u062C (\u0639\u0646\u0648\u0627\u0646 \u062D\u0633\u0627\u0628\u0643)", stage: 3, eta: 8, base: 35, driver: "\u0645\u062D\u0645\u0648\u062F" },
-    { n: 1003, r: "g", tip: 5, pay: "cash", paid: false, time: "9:22 \u0645", cust: "\u0647\u0628\u0629", lines: [{ n: "\u0641\u0631\u0627\u062E \u0645\u0634\u0648\u064A\u0629 \u0645\u0639 \u0631\u0632", q: 2, p: 110 }], type: "dine", total: 225, detail: "\u0637\u0627\u0648\u0644\u0629 4", stage: 2, eta: 4, base: 15, waiter: "\u0643\u0631\u064A\u0645" },
-    { n: 1002, r: "g", tip: 0, pay: "app", paid: true, time: "9:05 \u0645", cust: "\u0639\u0645\u0631", lines: [{ n: "\u0637\u0627\u062C\u0646 \u0644\u062D\u0645\u0629 \u0628\u0627\u0644\u0628\u0635\u0644", q: 1, p: 135 }], type: "dine", total: 135, detail: "\u0637\u0627\u0648\u0644\u0629 2", stage: 3, eta: 0, base: 15, waiter: "\u0633\u0644\u0645\u0649" },
-    { n: 1001, r: "g", tip: 0, pay: "cash", paid: true, time: "8:50 \u0645", cust: "\u0646\u062F\u0649", lines: [{ n: "\u0643\u0628\u0627\u0628 \u0645\u0634\u0643\u0644", q: 2, p: 160 }], type: "delivery", total: 340, detail: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0646\u0635\u0631 \xB7 \u0633\u0648\u0647\u0627\u062C (\u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A)", stage: 4, eta: 0, base: 35, driver: "\u0633\u064A\u062F" }
+    { ts: Date.now() - 36e5, n: 1005, r: "g", tip: 0, pay: "cash", paid: false, time: "9:41 \u0645", cust: "\u0633\u0627\u0631\u0629", lines: [{ n: "\u0643\u0641\u062A\u0629 \u0645\u0634\u0648\u064A\u0629", q: 2, p: 95 }], type: "pickup", total: 190, detail: "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639", stage: 0, eta: 20, base: 20 },
+    { ts: Date.now() - 2 * 36e5, n: 1004, r: "g", tip: 10, pay: "app", paid: true, time: "9:30 \u0645", cust: "\u0645\u0635\u0637\u0641\u0649", lines: [{ n: "\u0643\u0628\u0627\u0628 \u0645\u0634\u0643\u0644", q: 1, p: 160 }, { n: "\u0633\u0644\u0637\u0629 \u062E\u0636\u0631\u0627\u0621", q: 1, p: 20 }], type: "delivery", total: 210, detail: "\u0634\u0627\u0631\u0639 \u0627\u0644\u062A\u062D\u0631\u064A\u0631\u060C \u0627\u0644\u062F\u0642\u064A \xB7 \u0633\u0648\u0647\u0627\u062C (\u0639\u0646\u0648\u0627\u0646 \u062D\u0633\u0627\u0628\u0643)", stage: 3, eta: 8, base: 35, driver: "\u0645\u062D\u0645\u0648\u062F" },
+    { ts: Date.now() - 3 * 36e5, n: 1003, r: "g", tip: 5, pay: "cash", paid: false, time: "9:22 \u0645", cust: "\u0647\u0628\u0629", lines: [{ n: "\u0641\u0631\u0627\u062E \u0645\u0634\u0648\u064A\u0629 \u0645\u0639 \u0631\u0632", q: 2, p: 110 }], type: "dine", total: 225, detail: "\u0637\u0627\u0648\u0644\u0629 4", stage: 2, eta: 4, base: 15, waiter: "\u0643\u0631\u064A\u0645" },
+    { ts: Date.now() - 864e5 - 36e5, n: 1002, r: "g", tip: 0, pay: "app", paid: true, time: "9:05 \u0645", cust: "\u0639\u0645\u0631", lines: [{ n: "\u0637\u0627\u062C\u0646 \u0644\u062D\u0645\u0629 \u0628\u0627\u0644\u0628\u0635\u0644", q: 1, p: 135 }], type: "dine", total: 135, detail: "\u0637\u0627\u0648\u0644\u0629 2", stage: 3, eta: 0, base: 15, waiter: "\u0633\u0644\u0645\u0649" },
+    { ts: Date.now() - 2 * 864e5, n: 1001, r: "g", tip: 0, pay: "cash", paid: true, time: "8:50 \u0645", cust: "\u0646\u062F\u0649", lines: [{ n: "\u0643\u0628\u0627\u0628 \u0645\u0634\u0643\u0644", q: 2, p: 160 }], type: "delivery", total: 340, detail: "\u0634\u0627\u0631\u0639 \u0627\u0644\u0646\u0635\u0631 \xB7 \u0633\u0648\u0647\u0627\u062C (\u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A)", stage: 4, eta: 0, base: 35, driver: "\u0633\u064A\u062F" }
   ];
   var seedWaste = () => [
-    { id: "w1", r: "g", item: "\u0628\u0637\u0627\u0637\u0633", qty: 3, unit: "\u0643\u062C\u0645", reason: "\u062A\u0644\u0641 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u062A\u062E\u0632\u064A\u0646", cost: 66, time: "6:10 \u0645" },
-    { id: "w2", r: "g", item: "\u0644\u062D\u0645\u0629", qty: 1, unit: "\u0643\u062C\u0645", reason: "\u063A\u0644\u0637 \u0641\u064A \u0627\u0644\u062A\u062D\u0636\u064A\u0631", cost: 280, time: "7:45 \u0645" }
+    { id: "w1", r: "g", item: "\u0628\u0637\u0627\u0637\u0633", qty: 3, unit: "\u0643\u062C\u0645", reason: "\u062A\u0644\u0641 \u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u062A\u062E\u0632\u064A\u0646", cost: 66, time: "6:10 \u0645", ts: Date.now() - 5 * 36e5 },
+    { id: "w2", r: "g", item: "\u0644\u062D\u0645\u0629", qty: 1, unit: "\u0643\u062C\u0645", reason: "\u063A\u0644\u0637 \u0641\u064A \u0627\u0644\u062A\u062D\u0636\u064A\u0631", cost: 280, time: "7:45 \u0645", ts: Date.now() - 864e5 }
   ];
   var seedRatings = () => {
     const D3 = 864e5;
@@ -21175,9 +21804,10 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
   var CustCtx = (0, import_react36.createContext)({ points: 0, usePts: false, setUsePts: () => {
   }, payM: "cash", setPayM: () => {
   } });
-  var qrState = { t: "" };
+  var qrState = { t: "", m: {} };
   var qs = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
   qrState.t = /^\d{1,2}$/.test(qs.get("table") ?? "") ? qs.get("table") : "";
+  if (qrState.t && qs.get("r")) qrState.m[qs.get("r")] = qrState.t;
   var shareLink = () => typeof window === "undefined" ? "" : window.top === window ? window.location.origin + window.location.pathname.replace(/staff(\.html)?$/, "index.html") : window.location.href;
   var standalone = typeof window !== "undefined" && window.top === window;
   var PageLink = ({ to, label }) => standalone ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("a", { className: "rs-pagelink", href: to, children: label }) : null;
@@ -21242,7 +21872,12 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const [done, setDone] = (0, import_react36.useState)(false);
     const [shareId, setShareId] = (0, import_react36.useState)(null);
     const [otype, setOtype] = (0, import_react36.useState)("dine");
-    const [table, setTable] = (0, import_react36.useState)(/^\d{1,2}$/.test(qs.get("table") ?? "") ? qs.get("table") : "");
+    const [tblMap, setTblMap] = (0, import_react36.useState)(/^\d{1,2}$/.test(qs.get("table") ?? "") && qs.get("r") ? { [qs.get("r")]: qs.get("table") } : {});
+    const table = rid ? tblMap[rid] ?? "" : "";
+    const setTable = (v) => {
+      if (rid) setTblMap((m) => ({ ...m, [rid]: v }));
+    };
+    qrState.t = rid ? qrState.m[rid] ?? "" : "";
     const [points, setPoints] = (0, import_react36.useState)(150);
     const [usePts, setUsePts] = (0, import_react36.useState)(false);
     const [payM, setPayM] = (0, import_react36.useState)("cash");
@@ -21259,7 +21894,8 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const [deposit, setDeposit] = (0, import_react36.useState)(saved?.deposit ?? { g: { on: true, amt: 50 }, h: { on: true, amt: 30 }, f: { on: true, amt: 60 }, k: { on: false, amt: 20 }, c: { on: true, amt: 40 } });
     const [credit, setCredit] = (0, import_react36.useState)(0);
     const [friends, setFriends] = (0, import_react36.useState)(0);
-    const [x2, setX] = (0, import_react36.useState)(saved?.x ?? seedX());
+    const [x2, setX] = (0, import_react36.useState)(xFix(saved?.x));
+    whStore.m = x2.wh ?? {};
     const [cust, setCust] = (0, import_react36.useState)({});
     const [cpn, setCpn] = (0, import_react36.useState)({ code: "", disc: 0 });
     const [notifOpen, setNotifOpen] = (0, import_react36.useState)(false);
@@ -21305,7 +21941,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         if (v.reqs) setReqs(v.reqs);
         if (v.svcs) setSvcs(v.svcs);
         if (v.perms) setPerms(v.perms);
-        if (v.x) setX(v.x);
+        if (v.x) setX(xFix(v.x));
         hydrateCustom(v.custom);
         bump();
       };
@@ -21380,16 +22016,18 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const disc = cartDisc(rid, cart);
     const total = lines.reduce((s, d) => s + d.price * cart[d.id], 0) - disc.save;
     const others = allLines.filter((d) => d.r !== rid).length;
+    const myHist = orders.filter((o) => o.cust === user?.name).flatMap((o) => o.lines.filter((l2) => l2.p > 0).map((l2) => l2.n));
     const [scanOpen, setScanOpen] = (0, import_react36.useState)(false);
     const [aiOpen, setAiOpen] = (0, import_react36.useState)(false);
     const onScan = (id2, t) => {
+      qrState.m[id2] = String(t);
       qrState.t = String(t);
       setCartOpen(false);
       setRid(id2);
       setScr("menu");
       setTab("rest");
       setOtype("dine");
-      setTable(String(t));
+      setTblMap((m) => ({ ...m, [id2]: String(t) }));
       setScanOpen(false);
     };
     const openRest = (id2, sc2 = "menu") => {
@@ -21406,15 +22044,21 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const tblBusy = !!(!mine && cur && otype === "dine" && table && seatedOf(orders, cur.id, table).some((o) => o.cust !== user?.name));
     const tblBooked = !!(cur && otype === "dine" && table && bookings.some((b) => !b.canceled && b.r === cur.id && (b.tables ?? []).indexOf(Number(table)) >= 0 && b.date === days[0]));
     const busyNow = !!(cur && x2.busy[cur.id]);
-    const problem = busyNow ? "\u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A \u0648\u0645\u0648\u0642\u0651\u0641 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0645\u0624\u0642\u062A\u064B\u0627. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629." : tblBusy ? "\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u062F\u064A \u0645\u0634\u063A\u0648\u0644\u0629 (\u0637\u0644\u0628 \u0634\u063A\u0627\u0644 \u0623\u0648 \u0646\u0627\u0633 \u0644\u0633\u0647 \u0642\u0627\u0639\u062F\u064A\u0646). \u0627\u0644\u0643\u0627\u0634\u064A\u0631 \u064A\u0642\u0641\u0644 \u062D\u0633\u0627\u0628\u0647\u0627 \u0627\u0644\u0623\u0648\u0644." : tblBooked ? "\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u062F\u064A \u0645\u062D\u062C\u0648\u0632\u0629 \u062F\u0644\u0648\u0642\u062A\u064A \u0644\u062D\u062F \u062A\u0627\u0646\u064A." : otype === "delivery" && cur && !feat(cur.id, "delivery") ? "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0637\u0639\u0645" : otype === "delivery" && addrMode === "other" && address.trim().length < 5 ? "\u0627\u0643\u062A\u0628 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644" : "";
+    const bk = cur ? waitKey(cur.id, curBr?.id) : "";
+    const waitOn = !!(cur && x2.wait[bk]);
+    const fullNow = !!(cur && !waitOn && tablesFull(orders, cur.id, curBr?.id));
+    const waitBlock = waitOn || fullNow;
+    const waitReason = waitOn ? "busy" : "full";
+    const [wq, setWq] = (0, import_react36.useState)(false);
+    const problem = busyNow ? "\u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A \u0648\u0645\u0648\u0642\u0651\u0641 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0645\u0624\u0642\u062A\u064B\u0627. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629." : otype === "dine" && waitBlock ? "\u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0632\u062F\u062D\u0645 \u062F\u0644\u0648\u0642\u062A\u064A \u0648\u0627\u0644\u0623\u0643\u0644 \u062C\u0648\u0647 \u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u062A\u0648\u0642\u0641 \u0645\u0624\u0642\u062A\u064B\u0627. \u0633\u062C\u0651\u0644 \u0641\u064A \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631 \u0645\u0646 \u062A\u062D\u062A\u060C \u0623\u0648 \u0627\u062E\u062A\u0627\u0631 \u062A\u0648\u0635\u064A\u0644 \u0623\u0648 \u0627\u0633\u062A\u0644\u0627\u0645." : tblBusy ? "\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u062F\u064A \u0645\u0634\u063A\u0648\u0644\u0629 (\u0637\u0644\u0628 \u0634\u063A\u0627\u0644 \u0623\u0648 \u0646\u0627\u0633 \u0644\u0633\u0647 \u0642\u0627\u0639\u062F\u064A\u0646). \u0627\u0644\u0643\u0627\u0634\u064A\u0631 \u064A\u0642\u0641\u0644 \u062D\u0633\u0627\u0628\u0647\u0627 \u0627\u0644\u0623\u0648\u0644." : tblBooked ? "\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u062F\u064A \u0645\u062D\u062C\u0648\u0632\u0629 \u062F\u0644\u0648\u0642\u062A\u064A \u0644\u062D\u062F \u062A\u0627\u0646\u064A." : otype === "delivery" && cur && !feat(cur.id, "delivery") ? "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0637\u0639\u0645" : otype === "delivery" && addrMode === "other" && address.trim().length < 5 ? "\u0627\u0643\u062A\u0628 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0648\u0635\u064A\u0644" : "";
     const order = () => {
       if (problem) return;
       if (!cur) return;
       const newN = 2e3 + Date.now() % 7e3;
       const ptsDisc = usePts ? Math.min(Math.floor(points / 10), total) : 0;
       const cpDisc = cpn.code ? Math.min(cpn.disc, Math.max(0, total - ptsDisc)) : 0;
-      const detail = otype === "dine" ? table ? `\u0637\u0627\u0648\u0644\u0629 ${table}` : "\u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0637\u0639\u0645 (\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0628\u062A\u062A\u062D\u062F\u062F \u0641\u064A \u0627\u0644\u0641\u0631\u0639)" : otype === "delivery" ? addrMode === "saved" ? `${user.address} \xB7 ${user.gov} (\u0639\u0646\u0648\u0627\u0646 \u062D\u0633\u0627\u0628\u0643)` : `${address.trim()} \xB7 ${otherGov || user.gov} (\u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A)` : "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639";
-      const ord = { br: curBr?.id, n: newN, r: cur.id, type: otype, total: total - ptsDisc - cpDisc + fee + tip, tip, pay, payM, paid: false, verify: pay === "app" ? "wait" : void 0, time: (/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }), cust: user.name, lines: [...lines.map((d) => ({ n: cust[d.id] ? `${d.name} \u2014 ${cust[d.id]}` : d.name, q: cart[d.id], p: d.price })), ...disc.save ? [{ n: "\u062E\u0635\u0645 \u0627\u0644\u0639\u0631\u0648\u0636", q: 1, p: -disc.save }] : [], ...ptsDisc ? [{ n: "\u062E\u0635\u0645 \u0646\u0642\u0627\u0637 Yammy", q: 1, p: -ptsDisc }] : [], ...cpDisc ? [{ n: "\u062E\u0635\u0645 \u0643\u0648\u062F " + cpn.code, q: 1, p: -cpDisc }] : []], detail, stage: 0, eta: baseEta[otype], base: baseEta[otype], sched: x2.sched || void 0, cpn: cpn.code || void 0, pickupNo: cur.cafe ? 40 + (Date.now() % 60 | 0) : void 0 };
+      const detail = otype === "dine" ? table ? `\u0637\u0627\u0648\u0644\u0629 ${table}` : "\u062F\u0627\u062E\u0644 \u0627\u0644\u0645\u0637\u0639\u0645 (\u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0628\u062A\u062A\u062D\u062F\u062F \u0641\u064A \u0627\u0644\u0641\u0631\u0639)" : otype === "delivery" ? addrMode === "saved" ? `${user.address} \xB7 ${user.gov} (\u0639\u0646\u0648\u0627\u0646\u064A \u0627\u0644\u062D\u0627\u0644\u064A)` : addrMode === "second" && user.address2 ? `${user.address2} \xB7 ${user.gov} (\u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A)` : `${address.trim()} \xB7 ${otherGov || user.gov} (\u0639\u0646\u0648\u0627\u0646 \u062C\u062F\u064A\u062F)` : "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639";
+      const ord = { ts: Date.now(), br: curBr?.id, n: newN, r: cur.id, type: otype, total: total - ptsDisc - cpDisc + fee + tip, tip, pay, payM, paid: false, verify: pay === "app" ? "wait" : void 0, time: (/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }), cust: user.name, lines: [...lines.map((d) => ({ n: cust[d.id] ? `${d.name} \u2014 ${cust[d.id]}` : d.name, q: cart[d.id], p: d.price })), ...disc.save ? [{ n: "\u062E\u0635\u0645 \u0627\u0644\u0639\u0631\u0648\u0636", q: 1, p: -disc.save }] : [], ...ptsDisc ? [{ n: "\u062E\u0635\u0645 \u0646\u0642\u0627\u0637 Yammy", q: 1, p: -ptsDisc }] : [], ...cpDisc ? [{ n: "\u062E\u0635\u0645 \u0643\u0648\u062F " + cpn.code, q: 1, p: -cpDisc }] : []], detail, stage: 0, eta: baseEta[otype], base: baseEta[otype], sched: x2.sched || void 0, cpn: cpn.code || void 0, pickupNo: cur.cafe ? 40 + (Date.now() % 60 | 0) : void 0 };
       if (mine) {
         const addPaid = ord.paid;
         setOrders((os2) => os2.map((x3) => {
@@ -21431,6 +22075,14 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         }));
         return used ? { ...it3, qty: Math.max(0, it3.qty - used) } : it3;
       }));
+      const usN = [];
+      stock.forEach((it3) => {
+        let used = 0;
+        lines.forEach((d) => d.uses.forEach(([k3, a]) => {
+          if (k3 === it3.id) used += a * cart[d.id];
+        }));
+        if (used) usN.push({ id: "u" + Date.now() + it3.id, r: it3.r, item: it3.id, name: it3.name, unit: it3.unit, q: used, ts: Date.now() });
+      });
       setSold((s) => ({ orders: s.orders + 1, total: s.total + total - ptsDisc + fee + tip }));
       setPoints((x3) => x3 - ptsDisc * 10 + Math.floor((total - ptsDisc) / 10));
       setUsePts(false);
@@ -21447,7 +22099,8 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       setX((s) => ({
         ...s,
         sched: "",
-        notifs: [{ id: "n" + Date.now(), text: `\u0637\u0644\u0628\u0643 #${newN} \u0645\u0646 ${cur.name} \u0627\u062A\u0642\u0628\u0644${x2.sched ? ` \u0648\u0647\u064A\u062A\u062C\u0647\u0632 ${t12(x2.sched)}` : ""}.`, ts: "\u062F\u0644\u0648\u0642\u062A\u064A", read: false }, ...s.notifs],
+        usage: [...usN, ...s.usage ?? []].slice(0, 600),
+        notifs: [...s.waAll ? [{ id: "nw" + Date.now(), text: `\u{1F4F2} \u0627\u062A\u0628\u0639\u062A\u0644\u0643 \u0631\u0633\u0627\u0644\u0629 \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u062A\u0641\u0627\u0635\u064A\u0644 \u0637\u0644\u0628\u0643 #${newN} (\u062A\u062C\u0631\u064A\u0628\u064A)`, ts: "\u062F\u0644\u0648\u0642\u062A\u064A", read: false }] : [], { id: "n" + Date.now(), text: `\u0637\u0644\u0628\u0643 #${newN} \u0645\u0646 ${cur.name} \u0627\u062A\u0642\u0628\u0644${x2.sched ? ` \u0648\u0647\u064A\u062A\u062C\u0647\u0632 ${t12(x2.sched)}` : ""}.`, ts: "\u062F\u0644\u0648\u0642\u062A\u064A", read: false }, ...s.notifs],
         stamps: drinks ? { ...s.stamps, [cur.id]: (s.stamps[cur.id] ?? 0) + drinks } : s.stamps
       }));
     };
@@ -21465,48 +22118,51 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     }, [user, points]);
     const signupView = /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(cu, { ...langProps(), children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-app", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Entry, { onDone: enter }) }) });
     const customerMain = () => /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(cu, { ...langProps(), children: /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-app", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("header", { className: "rs-top", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("header", { className: "rs-top rs-top2", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-brandrow", children: [
           /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-brand", "aria-label": "\u0644\u0645\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("img", { className: "rs-logoimg", src: LOGO, alt: "Lamma \u0644\u0645\u0629" }) }),
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-sub", children: [
-            "\u0623\u0647\u0644\u0627\u064B ",
-            user.name,
-            " \xB7 ",
-            user.gov
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-who", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("b", { children: [
+              "\u0623\u0647\u0644\u0627\u064B ",
+              user.name
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("span", { children: [
+              "\u{1F4CD} ",
+              user.gov
+            ] })
           ] })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("span", { className: "rs-hbtns", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-cartbtn", onClick: () => setNotifOpen(true), "aria-label": "\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A", children: [
-            "\u{1F514}",
-            x2.notifs.some((n) => !n.read) ? " \u2022" : ""
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-cartbtn", onClick: () => {
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-cartbtn rs-acctbtn", onClick: () => {
             setCartOpen(false);
-            setTab("health");
-          }, "aria-label": "\u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629", children: [
-            "\u{1F916} ",
-            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: "AI" })
+            setMoreOpen(false);
+            setTab("me");
+            window.scrollTo?.(0, 0);
+          }, "aria-label": "\u062D\u0633\u0627\u0628\u064A", children: [
+            "\u{1F464} ",
+            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: "\u062D\u0633\u0627\u0628\u064A" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-cartbtn", onClick: () => setScanOpen(true), "aria-label": "\u0627\u0645\u0633\u062D \u0643\u0648\u062F QR", children: [
             "\u{1F4F7} ",
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: "QR" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-cartbtn", onClick: gotoCart, "aria-label": "\u0627\u0644\u0633\u0644\u0629", children: [
-            "\u{1F6D2} ",
-            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: count })
           ] })
         ] })
       ] }),
       /* @__PURE__ */ (() => {
-        const bk = cartOpen ? () => setCartOpen(false) : moreOpen ? () => setMoreOpen(false) : tab !== "rest" ? () => setTab("rest") : cur && scr !== "menu" ? () => setScr("menu") : null;
-        return bk ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "ow-back rs-backbar", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", "aria-label": "\u0631\u062C\u0648\u0639", onClick: () => {
-          bk();
+        const bk2 = cartOpen ? () => setCartOpen(false) : moreOpen ? () => setMoreOpen(false) : tab !== "rest" ? () => setTab("rest") : cur && scr !== "menu" ? () => setScr("menu") : null;
+        return bk2 ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "ow-back rs-backbar", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", "aria-label": "\u0631\u062C\u0648\u0639", onClick: () => {
+          bk2();
           window.scrollTo?.(0, 0);
         }, children: "\u2192 \u0631\u062C\u0648\u0639" }) }) : null;
       })(),
-      /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("nav", { className: "rs-bnav" + (window.self !== window.top ? " is-flow" : ""), "aria-label": "\u0627\u0644\u0623\u0642\u0633\u0627\u0645", children: [["rest", "\u{1F37D}\uFE0F", "\u0627\u0644\u0645\u0637\u0627\u0639\u0645"], ["mybk", "\u{1F5D3}\uFE0F", "\u062D\u062C\u0648\u0632\u0627\u062A\u064A"], ["cart", "\u{1F6D2}", "\u0627\u0644\u0633\u0644\u0629"], ["orders", "\u{1F9FE}", "\u0637\u0644\u0628\u0627\u062A\u064A"], ["me", "\u{1F464}", "\u062D\u0633\u0627\u0628\u064A"], ["more", "\u22EF", "\u0627\u0644\u0645\u0632\u064A\u062F"]].filter(([k3]) => k3 !== "mybk" || restaurants.filter((x3) => live(x3.id)).some((x3) => bookOn(x3.id))).map(([k3, ic2, l2]) => /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: (k3 === "cart" ? cartOpen : k3 === "more" ? (moreOpen || ["budget", "health", "offers"].indexOf(tab) >= 0) && !cartOpen : tab === k3 && !cartOpen && !moreOpen) ? "is-on" : "", onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("nav", { className: "rs-bnav" + (window.self !== window.top ? " is-flow" : ""), "aria-label": "\u0627\u0644\u0623\u0642\u0633\u0627\u0645", children: [["rest", "\u{1F37D}\uFE0F", "\u0627\u0644\u0645\u0637\u0627\u0639\u0645"], ["mybk", "\u{1F5D3}\uFE0F", "\u062D\u062C\u0648\u0632\u0627\u062A\u064A"], ["cart", "\u{1F6D2}", "\u0627\u0644\u0633\u0644\u0629"], ["orders", "\u{1F9FE}", "\u0637\u0644\u0628\u0627\u062A\u064A"], ["notif", "\u{1F514}", "\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A"], ["more", "\u22EF", "\u0627\u0644\u0645\u0632\u064A\u062F"]].filter(([k3]) => k3 !== "mybk" || restaurants.filter((x3) => live(x3.id)).some((x3) => bookOn(x3.id))).map(([k3, ic2, l2]) => /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: (k3 === "notif" ? notifOpen : k3 === "cart" ? cartOpen : k3 === "more" ? (moreOpen || ["budget", "health", "offers"].indexOf(tab) >= 0) && !cartOpen : tab === k3 && !cartOpen && !moreOpen) ? "is-on" : "", onClick: () => {
         if (k3 === "more") {
           setMoreOpen((v) => !v);
+          return;
+        }
+        if (k3 === "notif") {
+          setMoreOpen(false);
+          setNotifOpen(true);
           return;
         }
         setMoreOpen(false);
@@ -21522,7 +22178,8 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("span", { "aria-hidden": true, className: "rs-bn-ic", children: [
           ic2,
-          k3 === "cart" && count > 0 && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("em", { children: count })
+          k3 === "cart" && count > 0 && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("em", { children: count }),
+          k3 === "notif" && x2.notifs.some((n) => !n.read) && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("em", { children: x2.notifs.filter((n) => !n.read).length })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "rs-bn-l", children: l2 })
       ] }, k3)) }),
@@ -21565,7 +22222,14 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         add(dz);
         setDz(null);
       } }),
-      aiOpen && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(AssistModal, { onClose: () => setAiOpen(false), add, lastOrder: orders[0], sugg: { x: x2, setX, rid: rid ?? "g" } }),
+      !aiOpen && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-aifab", onClick: () => {
+        setNotifOpen(false);
+        setAiOpen(true);
+      }, "aria-label": "\u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { "aria-hidden": true, children: "\u{1F916}" }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: "\u0627\u0633\u0623\u0644 \u0644\u0645\u0629" })
+      ] }),
+      aiOpen && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(AssistModal, { onClose: () => setAiOpen(false), add, lastOrder: orders[0], hist: myHist, sugg: { x: x2, setX, rid: rid ?? "g" } }),
       scanOpen && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ScanModal, { onClose: () => setScanOpen(false), onScan }),
       cartOpen ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(CartView, { last: orders[0], cart, cust, add, sub, rid, onPick: (id2) => {
         setDone(false);
@@ -21573,7 +22237,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       }, onClose: () => setCartOpen(false), done, goOrders: () => {
         setCartOpen(false);
         setTab("orders");
-      }, ck: { pay, setPay, user, addrMode, setAddrMode, otherGov, setOtherGov, tip, setTip, otype, setOtype, table, setTable, address, setAddress, problem, order, cpn, setCpn, coupons: x2.coupons, sched: x2.sched, setSched: (v) => setX((s) => ({ ...s, sched: v })), freeOk } }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
+      }, ck: { pay, setPay, user, addrMode, setAddrMode, otherGov, setOtherGov, tip, setTip, otype, setOtype, table, setTable, address, setAddress, problem, order, cpn, setCpn, coupons: x2.coupons, sched: x2.sched, setSched: (v) => setX((s) => ({ ...s, sched: v })), freeOk, waitUI: waitBlock && cur ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(WaitBox, { r: cur, x: x2, setX, user, br: curBr?.id, reason: waitReason }) : null } }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
         tab === "rest" && !cur && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Restaurants, { onOpen: openRest }),
         tab === "rest" && cur && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { children: [
           /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-back", onClick: () => setRid(null), children: "\u2190 \u0643\u0644 \u0627\u0644\u0645\u0637\u0627\u0639\u0645" }),
@@ -21603,10 +22267,14 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: scr === "contract" ? "is-on" : "", onClick: () => setScr("contract"), children: "\u{1F91D} \u062A\u0639\u0627\u0642\u062F\u0627\u062A" }),
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: scr === "occ" ? "is-on" : "", onClick: () => setScr("occ"), children: "\u{1F382} \u0645\u0646\u0627\u0633\u0628\u0627\u062A" }),
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: scr === "plan" ? "is-on" : "", onClick: () => setScr("plan"), children: "\u{1F371} \u0627\u0634\u062A\u0631\u0627\u0643" }),
-            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: scr === "wait" ? "is-on" : "", onClick: () => setScr("wait"), children: "\u23F3 \u0627\u0646\u062A\u0638\u0627\u0631" }),
             /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: scr === "complaint" ? "is-on" : "", onClick: () => setScr("complaint"), children: "\u{1F4E3} \u0634\u0643\u0648\u0649" })
           ] }),
-          scr === "contract" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ContractsBox, { r: cur, x: x2, setX, user }) : scr === "occ" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(OccBox, { r: cur, x: x2, setX, user }) : scr === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(MealPlanBox, { r: cur, x: x2, setX, user }) : scr === "wait" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(WaitBox, { r: cur, x: x2, setX, user }) : scr === "qr" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(QrCard, { r: cur, link: shareLink() }) : scr === "complaint" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ComplaintBox, { r: cur, orders, x: x2, setX }) : scr === "menu" || !bookOn(cur.id) ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Home, { lastType: orders[0]?.type, pay, setPay, user, addrMode, setAddrMode, otherGov, setOtherGov, tip, setTip, r: cur, others, goOrders: () => setTab("orders"), otype, setOtype, table, setTable, address, setAddress, fee, problem, shareId, setShareId, friends, onFriend: () => {
+          waitBlock && scr === "menu" && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-warn rs-waitnote", children: [
+            "\u{1F534} \u0627\u0644\u0645\u0637\u0639\u0645 \u0645\u0632\u062F\u062D\u0645 \u062F\u0644\u0648\u0642\u062A\u064A: \u0627\u0644\u0623\u0643\u0644 \u062C\u0648\u0647 \u0627\u0644\u0645\u0637\u0639\u0645 \u0648\u062D\u062C\u0632 \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A \u0645\u062A\u0648\u0642\u0641\u064A\u0646 \u0645\u0624\u0642\u062A\u064B\u0627. \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0648\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0634\u063A\u0627\u0644\u064A\u0646.",
+            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-ghost", style: { width: "auto" }, onClick: () => setWq(!wq), children: wq ? "\u0625\u062E\u0641\u0627\u0621" : "\u23F3 \u0633\u062C\u0651\u0644\u0646\u064A \u0641\u064A \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631" }) }),
+            wq && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(WaitBox, { r: cur, x: x2, setX, user, br: curBr?.id, reason: waitReason })
+          ] }),
+          scr === "contract" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ContractsBox, { r: cur, x: x2, setX, user }) : scr === "occ" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(OccBox, { r: cur, x: x2, setX, user }) : scr === "plan" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(MealPlanBox, { r: cur, x: x2, setX, user }) : scr === "qr" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(QrCard, { r: cur, link: shareLink() }) : scr === "complaint" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ComplaintBox, { r: cur, orders, x: x2, setX }) : scr === "menu" || !bookOn(cur.id) ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Home, { lastType: orders[0]?.type, pay, setPay, user, addrMode, setAddrMode, otherGov, setOtherGov, tip, setTip, r: cur, others, goOrders: () => setTab("orders"), otype, setOtype, table, setTable, address, setAddress, fee, problem, shareId, setShareId, friends, onFriend: () => {
             setFriends((n) => n + 1);
             setCredit((c) => c + 10);
           }, add, sub, cart, cust, stock, outOf: x2.outOf, openDz: (id2) => setDz(id2), last: orders[0], stamps: x2.stamps, reorder: (o) => {
@@ -21617,7 +22285,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
               }
             });
             setCartOpen(true);
-          }, total, count: lines.reduce((q3, d) => q3 + cart[d.id], 0), order, done }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Book, { orders, r: cur, deposit: deposit[cur.id], bookings, onBook: (b) => {
+          }, total, count: lines.reduce((q3, d) => q3 + cart[d.id], 0), order, done }) : waitBlock ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(WaitBox, { r: cur, x: x2, setX, user, br: curBr?.id, reason: waitReason }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Book, { orders, r: cur, deposit: deposit[cur.id], bookings, onBook: (b) => {
             const n = 600 + Date.now() % 9e3;
             setBookings((x3) => [{ ...b, n, r: cur.id, pre: [], canceled: false, preStage: 0, preEta: 20, dur: b.dur ?? 120 }, ...x3]);
             return n;
@@ -21634,7 +22302,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           setScr("menu");
           setTab("rest");
           setOtype("dine");
-          setTable(m ? m[0] : "");
+          setTblMap((mm) => ({ ...mm, [o.r]: m ? m[0] : "" }));
         }, onPatch: (n, p) => setOrders((o) => o.map((y) => y.n === n ? { ...y, ...p } : y)), ratings, onRate: (x3) => setRatings((a) => [x3, ...a.filter((y) => y.n !== x3.n)]), orders: isStaff ? orders : orders.filter((o) => o.cust === user?.name), bookings, go: () => {
           setTab("rest");
           setRid(null);
@@ -21650,7 +22318,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           setCartOpen(false);
         } }),
         tab === "budget" && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Budget, { add, go: gotoCart }),
-        tab === "health" && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Health, { add, lastOrder: orders[0] }),
+        tab === "health" && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Health, { add, lastOrder: orders[0], hist: myHist }),
         tab === "offers" && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(Offers, { credit, friends, onOpen: openRest, onInvite: () => {
           setFriends((n) => n + 1);
           setCredit((c) => c + 10);
@@ -21704,7 +22372,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       ] }) }) })
     ] });
   }
-  function Checkout({ pay, setPay, user, addrMode, setAddrMode, otherGov, setOtherGov, tip, setTip, r, otype, setOtype, table, setTable, address, setAddress, fee, problem, lines, total, order, cpn, setCpn, coupons, sched, setSched }) {
+  function Checkout({ waitUI, pay, setPay, user, addrMode, setAddrMode, otherGov, setOtherGov, tip, setTip, r, otype, setOtype, table, setTable, address, setAddress, fee, problem, lines, total, order, cpn, setCpn, coupons, sched, setSched }) {
     const cx = (0, import_react36.useContext)(CustCtx);
     const [cd2, setCd] = (0, import_react36.useState)({ name: "", no: "", exp: "", cvv: "" });
     const cdNo = toEn(cd2.no).replace(/\D/g, "");
@@ -21736,6 +22404,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         " ",
         typeName[k3]
       ] }, k3)) }),
+      otype === "dine" && waitUI,
       otype === "dine" && (qrState.t && table === qrState.t ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", children: [
         "\u{1F4F2} \u0627\u0644\u0637\u0627\u0648\u0644\u0629 ",
         table,
@@ -21744,11 +22413,16 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       otype === "delivery" && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-mut", children: "\u062A\u0648\u0635\u064A\u0644 \u0644\u0640" }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-chips", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: addrMode === "saved" ? "is-on" : "", onClick: () => setAddrMode("saved"), children: "\u{1F4CD} \u0639\u0646\u0648\u0627\u0646 \u062D\u0633\u0627\u0628\u064A" }),
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: addrMode === "other" ? "is-on" : "", onClick: () => setAddrMode("other"), children: "\u270F\uFE0F \u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A" })
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: addrMode === "saved" ? "is-on" : "", onClick: () => setAddrMode("saved"), children: "\u{1F4CD} \u0639\u0646\u0648\u0627\u0646\u064A \u0627\u0644\u062D\u0627\u0644\u064A" }),
+          user.address2 ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: addrMode === "second" ? "is-on" : "", onClick: () => setAddrMode("second"), children: "\u{1F3E0} \u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A" }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: addrMode === "other" ? "is-on" : "", onClick: () => setAddrMode("other"), children: "\u270F\uFE0F \u0639\u0646\u0648\u0627\u0646 \u062C\u062F\u064A\u062F" })
         ] }),
         addrMode === "saved" ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", children: [
           user.address,
+          " \xB7 ",
+          user.gov
+        ] }) : addrMode === "second" && user.address2 ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", children: [
+          user.address2,
           " \xB7 ",
           user.gov
         ] }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)(import_jsx_runtime31.Fragment, { children: [
@@ -21933,7 +22607,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           else add(vid.id);
           setVid(null);
         }, children: [
-          "\u0623\u0636\u0641 \u0644\u0644\u0633\u0644\u0629 \xB7 ",
+          "\u0627\u0637\u0644\u0628 \xB7 ",
           egp2(vid.price)
         ] })
       ] }) }),
@@ -21997,7 +22671,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
               " ",
               /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { className: "rs-price", children: egp2(o.now) })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-add", onClick: () => o.ids.forEach((i) => add(i)), children: "\u0623\u0636\u0641 \u0627\u0644\u0639\u0631\u0636" })
+            /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-add", onClick: () => o.ids.forEach((i) => add(i)), children: "\u0627\u0637\u0644\u0628 \u0627\u0644\u0639\u0631\u0636" })
           ] })
         ] }, o.id))
       ] }),
@@ -22026,7 +22700,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
                   /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", onClick: () => sub(d.id), "aria-label": "\u0625\u0646\u0642\u0627\u0635", children: "\u2212" }),
                   /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: cart[d.id] }),
                   /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", onClick: () => add(d.id), "aria-label": "\u0632\u064A\u0627\u062F\u0629", children: "+" })
-                ] }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-add", onClick: () => d.drink && r.cafe && openDz ? openDz(d.id) : add(d.id), children: d.drink && r.cafe ? "\u2699\uFE0F \u062E\u0635\u0651\u0635" : "\u0623\u0636\u0641" })
+                ] }) : /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-add", onClick: () => d.drink && r.cafe && openDz ? openDz(d.id) : add(d.id), children: d.drink && r.cafe ? "\u2699\uFE0F \u062E\u0635\u0651\u0635" : "\u0627\u0637\u0644\u0628" })
               ] })
             ] }),
             cust?.[d.id] ? /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", style: { margin: "6px 0 0" }, children: [
@@ -22871,7 +23545,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
   }
   var MEAT = /كباب|فراخ|كفتة|لحمة|صدور|بروستد|ستربس|كرانشي|وجبة عائلية|بشاميل/;
   var FISH = /سمك|سلمون|جمبري|كالاماري|سي فود|صيادية سمك/;
-  function Health({ add, lastOrder }) {
+  function Health({ add, lastOrder, hist }) {
     const [target, setTarget] = (0, import_react36.useState)("600");
     const [bud, setBud] = (0, import_react36.useState)("");
     const [fl2, setFl] = (0, import_react36.useState)([]);
@@ -23060,7 +23734,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: sel.includes(d.id) ? "rs-main" : "rs-add", style: { width: "auto" }, onClick: () => toggle(d.id), children: sel.includes(d.id) ? "\u2713 \u0645\u062E\u062A\u0627\u0631" : "\u2795 \u0627\u062E\u062A\u0627\u0631" })
       ] }, d.id)),
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-ghost", style: { marginTop: 12 }, onClick: () => setShowChat((s) => !s), children: showChat ? "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629" : "\u{1F4AC} \u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0628\u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0623\u0648 \u0627\u0644\u0635\u0648\u062A" }),
-      showChat && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-card", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ChatBox, { voice: true, kind: "cust", greet: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643! \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629. \u0627\u0633\u0623\u0644\u0646\u064A \u0639\u0646 \u0623\u0643\u0644 \u0639\u0644\u0649 \u062D\u0633\u0628 \u0633\u0639\u0631\u0627\u062A\u0643 \u0648\u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643 \u0648\u0630\u0648\u0642\u0643\u060C \u0623\u0648 \u0639\u0646 \u0637\u0628\u0642 \u0645\u0639\u064A\u0646\u060C \u0623\u0648 \u0639\u0646 \u0637\u0644\u0628\u0643.", reply: (q3) => customerReply(q3, { lastOrder }), onAdd: add, chips: ["\u0631\u0634\u062D\u0644\u064A \u0623\u0643\u0644 \u0628\u0645\u064A\u0632\u0627\u0646\u064A\u0629 200 \u062C\u0646\u064A\u0647", "\u0639\u0627\u064A\u0632 \u062D\u0627\u062C\u0629 \u062F\u0627\u064A\u062A", "\u0623\u0643\u0644 \u0628\u062F\u0648\u0646 \u0644\u062D\u0648\u0645", "\u0625\u064A\u0647 \u0627\u0644\u0639\u0631\u0648\u0636\u061F"] }) })
+      showChat && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-card", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ChatBox, { voice: true, kind: "cust", greet: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643! \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629. \u0627\u0633\u0623\u0644\u0646\u064A \u0639\u0646 \u0623\u0643\u0644 \u0639\u0644\u0649 \u062D\u0633\u0628 \u0633\u0639\u0631\u0627\u062A\u0643 \u0648\u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643 \u0648\u0630\u0648\u0642\u0643\u060C \u0623\u0648 \u0639\u0646 \u0637\u0628\u0642 \u0645\u0639\u064A\u0646\u060C \u0623\u0648 \u0639\u0646 \u0637\u0644\u0628\u0643.", reply: (q3) => customerReply(q3, { lastOrder, hist }), onAdd: add, chips: [PICK_CHIP, "\u0631\u0634\u062D\u0644\u064A \u0623\u0643\u0644 \u0628\u0645\u064A\u0632\u0627\u0646\u064A\u0629 200 \u062C\u0646\u064A\u0647", "\u0639\u0627\u064A\u0632 \u062D\u0627\u062C\u0629 \u062F\u0627\u064A\u062A", "\u0623\u0643\u0644 \u0628\u062F\u0648\u0646 \u0644\u062D\u0648\u0645", "\u0625\u064A\u0647 \u0627\u0644\u0639\u0631\u0648\u0636\u061F"] }) })
     ] });
   }
   function Offers({ credit, friends, onOpen, onInvite }) {
@@ -23308,10 +23982,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     ] });
   }
   function OrderExtras({ o, rating, onRate, onLeave }) {
-    const [inv, setInv] = (0, import_react36.useState)(!!o.paid);
-    (0, import_react36.useEffect)(() => {
-      if (o.paid) setInv(true);
-    }, [o.paid]);
+    const [inv, setInv] = (0, import_react36.useState)(false);
     const rOn = feat(o.r, "ratings");
     const [f2, setF] = (0, import_react36.useState)(0);
     const [c, setC] = (0, import_react36.useState)(0);
@@ -23325,9 +23996,10 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
     const avg = (f2 + c + p + s) / (s ? 4 : 3);
     return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { children: [
       o.type === "dine" && o.stage >= finalStage("dine") && (o.left ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-ok", children: "\u2705 \u0633\u062C\u0651\u0644\u0646\u0627 \u0625\u0646\u0643 \u0645\u0634\u064A\u062A. \u0627\u0644\u0637\u0627\u0648\u0644\u0629 \u0627\u062A\u0641\u0636\u0651\u062A. \u0634\u0643\u0631\u064B\u0627 \u0644\u0632\u064A\u0627\u0631\u062A\u0643." }) : onLeave && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-main", onClick: onLeave, children: "\u{1F6AA} \u062E\u0644\u0635\u062A \u0648\u0645\u0627\u0634\u064A (\u0641\u0636\u0651\u064A \u0627\u0644\u0637\u0627\u0648\u0644\u0629)" })),
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(SplitBill, { o }),
       feat(o.r, "invoices") && o.paid && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: "rs-ghost", onClick: () => setInv(!inv), children: [
         "\u{1F9FE} ",
-        inv ? "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629" : "\u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629"
+        inv ? "\u0625\u062E\u0641\u0627\u0621 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629" : "\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629"
       ] }),
       feat(o.r, "invoices") && o.paid && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", children: [
         "\u{1F9FE} \u0641\u0627\u062A\u0648\u0631\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \xB7 INV-",
@@ -23502,23 +24174,25 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-mut", children: "\u0645\u0633\u0627\u0639\u062F \u062A\u062C\u0631\u064A\u0628\u064A \u0628\u064A\u0634\u062A\u063A\u0644 \u0628\u0642\u0648\u0627\u0639\u062F \u062C\u0627\u0647\u0632\u0629 \u0639\u0644\u0649 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0646\u0645\u0648\u0630\u062C\u060C \u0645\u0634 \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A \u062D\u0642\u064A\u0642\u064A \u0648\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0623\u064A \u062E\u062F\u0645\u0629." })
     ] });
   }
-  function AssistModal({ onClose, add, lastOrder, sugg }) {
+  function AssistModal({ onClose, add, lastOrder, hist, sugg }) {
     const [added, setAdded] = (0, import_react36.useState)("");
-    return /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "rs-modal", role: "dialog", "aria-modal": "true", "aria-label": "\u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-sheet", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+    return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-aiw", role: "dialog", "aria-label": "\u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-aiw-h", children: [
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("b", { children: "\u{1F916} \u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629" }),
-        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-ghost", onClick: onClose, "aria-label": "\u0625\u063A\u0644\u0627\u0642", children: "\u2715" })
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", onClick: onClose, "aria-label": "\u0625\u063A\u0644\u0627\u0642", children: "\u2715" })
       ] }),
-      added && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", children: [
-        "\u2705 \u0627\u062A\u0636\u0627\u0641 \u0644\u0644\u0633\u0644\u0629: ",
-        added
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ChatBox, { voice: true, kind: "cust", greet: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643! \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629. \u0627\u0633\u0623\u0644\u0646\u064A \u0639\u0646 \u0623\u0643\u0644 \u0639\u0644\u0649 \u062D\u0633\u0628 \u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643 \u0648\u0630\u0648\u0642\u0643 \u0648\u0646\u0638\u0627\u0645\u0643\u060C \u0623\u0648 \u0639\u0646 \u0637\u0628\u0642 \u0645\u0639\u064A\u0646\u060C \u0623\u0648 \u0627\u0644\u0639\u0631\u0648\u0636 \u0648\u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0648\u0637\u0644\u0628\u0643.", chips: ["\u0631\u0634\u062D\u0644\u064A \u0623\u0643\u0644 \u0628\u0645\u064A\u0632\u0627\u0646\u064A\u0629 200 \u062C\u0646\u064A\u0647", "\u0639\u0627\u064A\u0632 \u062D\u0627\u062C\u0629 \u062F\u0627\u064A\u062A", "\u0639\u0627\u064A\u0632 \u0628\u0631\u0648\u062A\u064A\u0646 \u0639\u0627\u0644\u064A", "\u0625\u064A\u0647 \u0627\u0644\u0639\u0631\u0648\u0636\u061F", "\u0645\u064A\u0646 \u0645\u0641\u062A\u0648\u062D \u062F\u0644\u0648\u0642\u062A\u064A\u061F", "\u0637\u0644\u0628\u064A \u0641\u064A\u0646\u061F"], reply: (q3) => customerReply(q3, { lastOrder }), onAdd: (id2) => {
-        add(id2);
-        setAdded(dishes.find((x2) => x2.id === id2)?.name ?? "");
-      } }),
-      sugg && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(SuggestBox, { rid: sugg.rid, from: "customer", x: sugg.x, setX: sugg.setX })
-    ] }) });
+      /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-aiw-b", children: [
+        added && /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("div", { className: "rs-ok", children: [
+          "\u2705 \u0627\u062A\u0636\u0627\u0641 \u0644\u0644\u0633\u0644\u0629: ",
+          added
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(ChatBox, { voice: true, kind: "cust", greet: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643! \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0644\u0645\u0629. \u0627\u0633\u0623\u0644\u0646\u064A \u0639\u0646 \u0623\u0643\u0644 \u0639\u0644\u0649 \u062D\u0633\u0628 \u0645\u064A\u0632\u0627\u0646\u064A\u062A\u0643 \u0648\u0630\u0648\u0642\u0643 \u0648\u0646\u0638\u0627\u0645\u0643\u060C \u0623\u0648 \u0639\u0646 \u0637\u0628\u0642 \u0645\u0639\u064A\u0646\u060C \u0623\u0648 \u0627\u0644\u0639\u0631\u0648\u0636 \u0648\u0645\u0648\u0627\u0639\u064A\u062F \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0648\u0637\u0644\u0628\u0643. \u0623\u0648 \u062F\u0648\u0633 \u0639\u0644\u0649 \u0623\u0648\u0644 \u0627\u0642\u062A\u0631\u0627\u062D \u0648\u0623\u0646\u0627 \u0623\u062E\u062A\u0627\u0631\u0644\u0643 \u0648\u062C\u0628\u0629.", chips: [PICK_CHIP, "\u0631\u0634\u062D\u0644\u064A \u0623\u0643\u0644 \u0628\u0645\u064A\u0632\u0627\u0646\u064A\u0629 200 \u062C\u0646\u064A\u0647", "\u0639\u0627\u064A\u0632 \u062D\u0627\u062C\u0629 \u062F\u0627\u064A\u062A", "\u0639\u0627\u064A\u0632 \u0628\u0631\u0648\u062A\u064A\u0646 \u0639\u0627\u0644\u064A", "\u0625\u064A\u0647 \u0627\u0644\u0639\u0631\u0648\u0636\u061F", "\u0645\u064A\u0646 \u0645\u0641\u062A\u0648\u062D \u062F\u0644\u0648\u0642\u062A\u064A\u061F", "\u0637\u0644\u0628\u064A \u0641\u064A\u0646\u061F"], reply: (q3) => customerReply(q3, { lastOrder, hist }), onAdd: (id2) => {
+          add(id2);
+          setAdded(dishes.find((x2) => x2.id === id2)?.name ?? "");
+        } }),
+        sugg && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)(SuggestBox, { rid: sugg.rid, from: "customer", x: sugg.x, setX: sugg.setX })
+      ] })
+    ] });
   }
   function ScanModal({ onClose, onScan }) {
     const list = restaurants.filter((x2) => live(x2.id));
@@ -23698,12 +24372,13 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
   function Profile({ user, setUser, points, onLogout }) {
     const [name, setName] = (0, import_react36.useState)(user.name);
     const [address, setAddress] = (0, import_react36.useState)(user.address);
+    const [address2, setAddress2] = (0, import_react36.useState)(user.address2 ?? "");
     const [gov, setGov] = (0, import_react36.useState)(user.gov);
     const [msg, setMsg] = (0, import_react36.useState)("");
-    const bad = name.trim().length < 2 ? "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643" : address.trim().length < 5 ? "\u0627\u0643\u062A\u0628 \u0639\u0646\u0648\u0627\u0646\u0643 (5 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)" : "";
+    const bad = name.trim().length < 2 ? "\u0627\u0643\u062A\u0628 \u0627\u0633\u0645\u0643" : address.trim().length < 5 ? "\u0627\u0643\u062A\u0628 \u0639\u0646\u0648\u0627\u0646\u0643 \u0627\u0644\u062D\u0627\u0644\u064A (5 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)" : address2.trim() && address2.trim().length < 5 ? "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062A\u0627\u0646\u064A \u0642\u0635\u064A\u0631 (5 \u062D\u0631\u0648\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644)" : "";
     const save = () => {
       if (bad) return setMsg(bad);
-      setUser({ ...user, name: name.trim(), address: address.trim(), gov });
+      setUser({ ...user, name: name.trim(), address: address.trim(), address2: address2.trim() || void 0, gov });
       setMsg("\u0627\u062A\u062D\u0641\u0638\u062A \u0628\u064A\u0627\u0646\u0627\u062A\u0643.");
     };
     return /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("section", { children: [
@@ -23739,11 +24414,18 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           }, children: governorates.map((g) => /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("option", { value: g, children: g }, g)) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("label", { className: "rs-field", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "rs-mut", children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646" }),
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "rs-mut", children: "\u{1F4CD} \u0639\u0646\u0648\u0627\u0646\u064A \u0627\u0644\u062D\u0627\u0644\u064A" }),
           /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("input", { value: address, onChange: (e3) => {
             setAddress(e3.target.value);
             setMsg("");
           }, autoComplete: "street-address" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("label", { className: "rs-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("span", { className: "rs-mut", children: "\u{1F3E0} \u0639\u0646\u0648\u0627\u0646 \u062A\u0627\u0646\u064A (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("input", { value: address2, onChange: (e3) => {
+            setAddress2(e3.target.value);
+            setMsg("");
+          }, placeholder: "\u0627\u0644\u0634\u063A\u0644 \u0623\u0648 \u0628\u064A\u062A \u0627\u0644\u0639\u064A\u0644\u0629" })
         ] }),
         msg && /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: msg.startsWith("\u0627\u062A\u062D\u0641\u0638\u062A") ? "rs-ok" : "rs-warn", children: msg }),
         /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", className: "rs-main", onClick: save, children: "\u062D\u0641\u0638 \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A" }),

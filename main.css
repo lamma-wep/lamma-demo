@@ -9001,4 +9001,283 @@ body {
 .rs-backbar {
   margin: 6px 0 4px;
 }
+.rs-top2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rs-brandrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.rs-top2 .rs-brand {
+  flex: 0 0 auto;
+}
+.rs-top2 .rs-logoimg {
+  height: 66px;
+  margin: 0;
+  display: block;
+}
+.rs-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.rs-who b {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--y-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 34vw;
+}
+.rs-who span {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--y-tomato);
+  white-space: nowrap;
+}
+.rs-top2 .rs-hbtns {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+.rs-top2 .rs-cartbtn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  justify-content: center;
+  width: 100%;
+}
+.rs-acctbtn {
+  background: var(--y-cream2) !important;
+}
+.rs-brpick {
+  padding: 8px 10px !important;
+}
+.rs-brpick b {
+  font-size: 13px;
+}
+.rs-brpick .rs-chips {
+  margin: 4px 0 !important;
+  gap: 6px;
+}
+.rs-brpick .rs-chips button {
+  padding: 4px 11px !important;
+  min-height: 30px !important;
+  font-size: 12.5px !important;
+}
+.rs-brpick .rs-mut {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.rs-rtabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px;
+  padding: 4px 2px 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.rs-rtabs::-webkit-scrollbar {
+  display: none;
+}
+.rs-rtabs button {
+  flex: 0 0 auto !important;
+  white-space: nowrap;
+  padding: 10px 16px !important;
+  scroll-snap-align: start;
+}
+.rs-aifab {
+  position: fixed;
+  right: 14px;
+  bottom: 86px;
+  z-index: 70;
+  border: 0;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      var(--y-tomato-l),
+      var(--y-tomato));
+  color: #fff;
+  padding: 10px 16px 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(122, 62, 26, .35);
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rs-aifab span {
+  font-size: 22px;
+  line-height: 1;
+}
+.rs-aiw {
+  position: fixed;
+  right: 10px;
+  left: 10px;
+  bottom: 76px;
+  z-index: 95;
+  max-width: 440px;
+  margin-inline: auto;
+  background: var(--y-cream);
+  border: 1.5px solid var(--y-line);
+  border-radius: 22px;
+  box-shadow: 0 14px 40px rgba(42, 23, 16, .35);
+  display: flex;
+  flex-direction: column;
+  max-height: 72vh;
+  overflow: hidden;
+}
+.rs-aiw-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background:
+    linear-gradient(
+      180deg,
+      var(--y-tomato-l),
+      var(--y-tomato));
+  color: #fff;
+}
+.rs-aiw-h button {
+  border: 0;
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+.rs-aiw-b {
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rs-aiw .rs-chatlog {
+  max-height: 34vh;
+}
+.rs-waitnote {
+  margin: 8px 0;
+}
+.rs-waitbox {
+  background: #fff;
+}
+.rs-sched {
+  background: #fff;
+  border: 1.5px solid var(--y-line);
+  border-radius: 14px;
+  padding: 10px;
+  margin: 6px 0;
+}
+.rs-sched-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.rs-sched-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rs-sched select {
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--y-line);
+  padding: 0 10px;
+  font: inherit;
+  background: #fff;
+}
+.rs-fclear {
+  background: #fff0ee !important;
+  border-color: #e8b7ad !important;
+  color: #a33 !important;
+}
+.rs-calbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+.rs-calbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 130px;
+}
+.rs-calbar input {
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--y-line);
+  padding: 0 10px;
+  font: inherit;
+  background: #fff;
+}
+.rs-subtabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+}
+.rs-subtabs button {
+  flex: 0 0 auto;
+  border: 1.5px solid var(--y-line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-weight: 700;
+  font-size: 13px;
+  min-height: 40px;
+}
+.rs-subtabs button.is-on {
+  background: #2A1710;
+  color: #fff;
+  border-color: #2A1710;
+}
+.rs-hbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.rs-hbar i {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--y-tomato-l),
+      var(--y-tomato));
+  min-width: 2px;
+}
+.rs-hbar span {
+  font-size: 12px;
+  min-width: 92px;
+}
+.rs-hbar b {
+  font-size: 12px;
+  margin-inline-start: auto;
+}
+.rs-lg-in {
+  color: #1f7a4d;
+}
+.rs-lg-out {
+  color: #a33;
+}
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/
