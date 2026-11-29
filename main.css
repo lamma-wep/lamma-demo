@@ -8998,4 +8998,7 @@ body {
   line-height: 1.5;
   max-width: 320px;
 }
+.rs-backbar {
+  margin: 6px 0 4px;
+}
 /*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/

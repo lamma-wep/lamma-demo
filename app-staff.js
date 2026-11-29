@@ -17118,6 +17118,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
       ] }),
       role === "barista" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Barista, { r, ords, patch, adv }),
       role === "waiter" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TableAssign, { r, ords, bookings: p.bookings.filter((b) => b.r === r), patch, who: me3.name, setX: p.setX }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Waiter, { ords, me: me3, adv }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PreOrders, { bookings: p.bookings.filter((b) => b.r === r), advPre: p.advPre, role: "waiter" }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Tables, { free: (rr3, tb) => p.setOrders((o) => o.map((y) => y.r === rr3 && y.type === "dine" && y.detail === "\u0637\u0627\u0648\u0644\u0629 " + tb && y.stage >= finalStage("dine") ? { ...y, left: true } : y)), r, ords, bookings: p.bookings.filter((b) => b.r === r), x: p.x, setX: p.setX, staffName: me3.name })
@@ -17128,6 +17129,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Tables, { free: (rr3, tb) => p.setOrders((o) => o.map((y) => y.r === rr3 && y.type === "dine" && y.detail === "\u0637\u0627\u0648\u0644\u0629 " + tb && y.stage >= finalStage("dine") ? { ...y, left: true } : y)), r, ords, bookings: p.bookings.filter((b) => b.r === r), x: p.x, setX: p.setX, staffName: me3.name, canAdd: true, newOrder, setB: (n, x2) => p.setBookings((l2) => l2.map((y) => y.n === n ? { ...y, ...x2 } : y)) })
       ] }),
       role === "floor" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(TableAssign, { r, ords, bookings: p.bookings.filter((b) => b.r === r), patch, who: me3.name, setX: p.setX }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Floor, { ords, staff: p.staff.filter((x2) => (x2.r ?? "") === (me3.r ?? "")), patch, adv, bookings: p.bookings.filter((b) => b.r === r), setB: (n, x2) => p.setBookings((l2) => l2.map((b) => b.n === n ? { ...b, ...x2 } : b)) }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(PreOrders, { bookings: p.bookings.filter((b) => b.r === r), advPre: p.advPre, role: "floor" }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Tables, { free: (rr3, tb) => p.setOrders((o) => o.map((y) => y.r === rr3 && y.type === "dine" && y.detail === "\u0637\u0627\u0648\u0644\u0629 " + tb && y.stage >= finalStage("dine") ? { ...y, left: true } : y)), r, ords, bookings: p.bookings.filter((b) => b.r === r), x: p.x, setX: p.setX, staffName: me3.name, canAdd: true, newOrder }),
@@ -17230,6 +17232,90 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lines, { o }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", onClick: () => adv(o), children: "\u2705 \u0627\u0644\u0637\u0644\u0628 \u062C\u0627\u0647\u0632" })
       ] }, o.n))
+    ] });
+  }
+  var noTable = (o) => o.type === "dine" && !/^طاولة \d+/.test(o.detail) && o.stage < finalStage("dine") && !o.left;
+  function TableAssign({ r, ords, bookings, patch, who, setX }) {
+    const un = ords.filter(noTable);
+    const [party, setParty] = (0, import_react35.useState)(0);
+    const [picked, setPicked] = (0, import_react35.useState)(null);
+    if (un.length === 0) return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card rs-soft", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: "\u{1FA91} \u0637\u0644\u0628\u0627\u062A \u0645\u0646 \u063A\u064A\u0631 \u0637\u0627\u0648\u0644\u0629 (0)" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0643\u0644 \u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0635\u0627\u0644\u0629 \u0644\u064A\u0647\u0627 \u0637\u0627\u0648\u0644\u0629. \u0623\u064A \u0637\u0644\u0628 \u062C\u062F\u064A\u062F \u0645\u0646 \u063A\u064A\u0631 \u0637\u0627\u0648\u0644\u0629 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627." })
+    ] });
+    const nowM = cairoNow();
+    return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
+        "\u{1FA91} \u0637\u0644\u0628\u0627\u062A \u0645\u0646 \u063A\u064A\u0631 \u0637\u0627\u0648\u0644\u0629 (",
+        un.length,
+        ")"
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0639\u0645\u064A\u0644 \u0637\u0644\u0628 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u062D\u062F\u062F \u0637\u0627\u0648\u0644\u0629. \u0627\u062E\u062A\u0627\u0631 \u0644\u0647 \u0637\u0627\u0648\u0644\u0629 \u0641\u0627\u0636\u064A\u0629 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0641\u0631\u0639." }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-chips", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", style: { alignSelf: "center", fontSize: 12 }, children: "\u0639\u062F\u062F \u0627\u0644\u0623\u0641\u0631\u0627\u062F:" }),
+        [[0, "\u0627\u0644\u0643\u0644"], [2, "\u0644\u062D\u062F 2"], [4, "\u0644\u062D\u062F 4"], [6, "\u0644\u062D\u062F 6"], [8, "8+"]].map(([v, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: party === v ? "is-on" : "", onClick: () => setParty(v), children: l2 }, v))
+      ] }),
+      un.map((o) => {
+        const br2 = ordBr(o);
+        const caps = br2 && branchCapsStore[r + ":" + br2] || capsOf(r);
+        const tbs = caps.map((c, i) => c > 0 ? i + 1 : 0).filter(Boolean);
+        const bo2 = branchesOf(r).length ? ords.filter((x2) => ordBr(x2) === br2) : ords;
+        const st3 = (t) => {
+          const a = bo2.filter((x2) => x2.type === "dine" && x2.detail === "\u0637\u0627\u0648\u0644\u0629 " + t && x2.stage < finalStage("dine"));
+          if (a.length) return { k: "busy", ok: false, l: `\u0645\u0634\u063A\u0648\u0644\u0629 \xB7 #${a[0].n}` };
+          if (seatedOf(bo2, r, t).length) return { k: "served", ok: false, l: "\u0645\u0634\u063A\u0648\u0644\u0629 \xB7 \u0642\u0627\u0639\u062F\u064A\u0646" };
+          const bk = bookings.filter((b) => !b.canceled && !b.ended && b.r === r && b.date === days[0] && (b.tables ?? []).indexOf(t) >= 0 && nowM < bEnd(b)).sort((x2, y) => toMin(x2.time) - toMin(y.time));
+          const bn2 = bk.find((b) => nowM >= toMin(b.time));
+          if (bn2) return { k: "booked", ok: false, l: `\u0645\u062D\u062C\u0648\u0632\u0629 \u0644\u062D\u062F ${fmtMin(bEnd(bn2))}` };
+          const bs2 = bk[0];
+          if (bs2 && toMin(bs2.time) - nowM <= 60) return { k: "soon", ok: true, l: `\u0641\u0627\u0636\u064A\u0629 \xB7 \u062D\u062C\u0632 ${fmtMin(toMin(bs2.time))}` };
+          return { k: "free", ok: true, l: "\u0641\u0627\u0636\u064A\u0629" };
+        };
+        const list = tbs.map((t) => ({ t, c: caps[t - 1] ?? 4, ...st3(t) })).sort((a, b) => Number(b.ok) - Number(a.ok) || a.c - b.c || a.t - b.t);
+        const freeN = list.filter((x2) => x2.ok).length;
+        return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+          head(o),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(Lines, { o }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-row", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
+            "\u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A (",
+            freeN,
+            " \u0641\u0627\u0636\u064A\u0629 \u0645\u0646 ",
+            list.length,
+            ")"
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-tmap", children: list.map((x2) => {
+            const fit = !party || x2.c >= party;
+            const can = x2.ok && fit;
+            return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(
+              "button",
+              {
+                type: "button",
+                disabled: !can,
+                className: "rs-tbl " + x2.k + (picked === o.n * 100 + x2.t ? " is-pick" : ""),
+                style: can ? void 0 : { opacity: 0.55 },
+                onClick: () => {
+                  patch(o.n, { detail: "\u0637\u0627\u0648\u0644\u0629 " + x2.t });
+                  logAct(setX, r, who, `\u062D\u062F\u0651\u062F \u0637\u0627\u0648\u0644\u0629 ${x2.t} \u0644\u0637\u0644\u0628 #${o.n}`);
+                  setPicked(null);
+                },
+                children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
+                    "\u0637\u0627\u0648\u0644\u0629 ",
+                    x2.t
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("small", { children: x2.ok && !fit ? "\u0635\u063A\u064A\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0639\u062F\u062F" : x2.l }),
+                  /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("small", { children: [
+                    "\u{1F465} ",
+                    x2.c
+                  ] })
+                ]
+              },
+              x2.t
+            );
+          }) }),
+          freeN === 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0645\u0641\u064A\u0634 \u0637\u0627\u0648\u0644\u0629 \u0641\u0627\u0636\u064A\u0629 \u062F\u0644\u0648\u0642\u062A\u064A \u0641\u064A \u0627\u0644\u0641\u0631\u0639. \u0627\u0644\u0637\u0644\u0628 \u0645\u0633\u062A\u0646\u064A \u0644\u062D\u062F \u0645\u0627 \u0637\u0627\u0648\u0644\u0629 \u062A\u0641\u0636\u0649." })
+        ] }, o.n);
+      })
     ] });
   }
   function Waiter({ ords, me: me3, adv }) {
@@ -17638,9 +17724,12 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
               "\u0627\u0644\u0645\u0632\u064A\u062F"
             ] })
           ] }),
-          prim.indexOf(pg) < 0 && pg !== "more" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "ow-back", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", onClick: () => setPg("more"), children: "\u2192 \u0631\u062C\u0648\u0639" }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: lab(pg) })
+          pg !== (p.owner ? "dash" : "plat") && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "ow-back", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", "aria-label": "\u0631\u062C\u0648\u0639", onClick: () => {
+              setPg(prim.indexOf(pg) < 0 && pg !== "more" ? "more" : p.owner ? "dash" : "plat");
+              window.scrollTo?.(0, 0);
+            }, children: "\u2192 \u0631\u062C\u0648\u0639" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("b", { children: pg === "more" ? "\u0627\u0644\u0645\u0632\u064A\u062F" : lab(pg) })
           ] }),
           pg === "more" && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { children: grp.map(([t, ks2]) => {
             const kk = ks2.filter((k3) => inMore.indexOf(k3) >= 0);
@@ -21408,6 +21497,13 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           ] })
         ] })
       ] }),
+      /* @__PURE__ */ (() => {
+        const bk = cartOpen ? () => setCartOpen(false) : moreOpen ? () => setMoreOpen(false) : tab !== "rest" ? () => setTab("rest") : cur && scr !== "menu" ? () => setScr("menu") : null;
+        return bk ? /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("div", { className: "ow-back rs-backbar", children: /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("button", { type: "button", "aria-label": "\u0631\u062C\u0648\u0639", onClick: () => {
+          bk();
+          window.scrollTo?.(0, 0);
+        }, children: "\u2192 \u0631\u062C\u0648\u0639" }) }) : null;
+      })(),
       /* @__PURE__ */ (0, import_jsx_runtime31.jsx)("nav", { className: "rs-bnav" + (window.self !== window.top ? " is-flow" : ""), "aria-label": "\u0627\u0644\u0623\u0642\u0633\u0627\u0645", children: [["rest", "\u{1F37D}\uFE0F", "\u0627\u0644\u0645\u0637\u0627\u0639\u0645"], ["mybk", "\u{1F5D3}\uFE0F", "\u062D\u062C\u0648\u0632\u0627\u062A\u064A"], ["cart", "\u{1F6D2}", "\u0627\u0644\u0633\u0644\u0629"], ["orders", "\u{1F9FE}", "\u0637\u0644\u0628\u0627\u062A\u064A"], ["me", "\u{1F464}", "\u062D\u0633\u0627\u0628\u064A"], ["more", "\u22EF", "\u0627\u0644\u0645\u0632\u064A\u062F"]].filter(([k3]) => k3 !== "mybk" || restaurants.filter((x3) => live(x3.id)).some((x3) => bookOn(x3.id))).map(([k3, ic2, l2]) => /* @__PURE__ */ (0, import_jsx_runtime31.jsxs)("button", { type: "button", className: (k3 === "cart" ? cartOpen : k3 === "more" ? (moreOpen || ["budget", "health", "offers"].indexOf(tab) >= 0) && !cartOpen : tab === k3 && !cartOpen && !moreOpen) ? "is-on" : "", onClick: () => {
         if (k3 === "more") {
           setMoreOpen((v) => !v);
