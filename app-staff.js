@@ -17057,6 +17057,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     const bs2 = branchesOf(o.r);
     return o.br && bs2.some((x2) => x2.id === o.br) ? o.br : bs2.length ? bs2[o.n % bs2.length].id : void 0;
   };
+  var expSink = null;
   var roles = [["admin", "\u{1F451}", "\u0627\u062F\u0627\u0631\u0629 \u0627\u0644\u0641\u0631\u0648\u0639"], ["kitchen", "\u{1F373}", "\u0645\u0637\u0628\u062E"], ["barista", "\u2615", "\u0628\u0627\u0631\u064A\u0633\u062A\u0627"], ["cashier", "\u{1F4B5}", "\u0643\u0627\u0634\u064A\u0631"], ["waiter", "\u{1F6CE}\uFE0F", "\u0648\u064A\u062A\u0631"], ["inventory", "\u{1F4E6}", "\u0645\u062F\u064A\u0631 \u0645\u062E\u0627\u0632\u0646"], ["floor", "\u{1F9ED}", "\u0645\u062F\u064A\u0631 \u0635\u0627\u0644\u0629"], ["chef", "\u{1F468}\u200D\u{1F373}", "\u0631\u0626\u064A\u0633 \u0627\u0644\u0634\u064A\u0641\u0627\u062A"], ["grill", "\u{1F525}", "\u0634\u0648\u0627\u064A\u0629"], ["shawarma", "\u{1F959}", "\u0634\u0627\u0648\u0631\u0645\u0627"], ["pizza", "\u{1F355}", "\u0628\u064A\u062A\u0632\u0627"], ["fryer", "\u{1F35F}", "\u0645\u0642\u0644\u0627\u0629"], ["pastry", "\u{1F370}", "\u062D\u0644\u0648\u064A\u0627\u062A"], ["prep", "\u{1F52A}", "\u0645\u062C\u0647\u0651\u0632 \u0645\u0637\u0628\u062E"], ["host", "\u{1F64B}", "\u0645\u0636\u064A\u0641 \u0627\u0633\u062A\u0642\u0628\u0627\u0644"], ["runner", "\u{1F3C3}", "\u0631\u0646\u0631"], ["busser", "\u{1F9FD}", "\u0633\u0627\u0639\u064A \u0635\u0627\u0644\u0629"], ["dcoord", "\u{1F4DE}", "\u0645\u0646\u0633\u0642 \u062A\u0648\u0635\u064A\u0644"], ["driver", "\u{1F6F5}", "\u0633\u0627\u0626\u0642 \u062A\u0648\u0635\u064A\u0644"], ["store", "\u{1F5C3}\uFE0F", "\u0623\u0645\u064A\u0646 \u0645\u062E\u0632\u0646"], ["purch", "\u{1F6D2}", "\u0645\u0634\u062A\u0631\u064A\u0627\u062A"], ["acct", "\u{1F9EE}", "\u0645\u062D\u0627\u0633\u0628"], ["mkt", "\u{1F4E3}", "\u062A\u0633\u0648\u064A\u0642 \u0648\u0633\u0648\u0634\u064A\u0627\u0644"], ["cs", "\u{1F3A7}", "\u062E\u062F\u0645\u0629 \u0639\u0645\u0644\u0627\u0621"], ["dish", "\u{1F37D}\uFE0F", "\u063A\u0633\u064A\u0644 \u0623\u0637\u0628\u0627\u0642"], ["clean", "\u{1F9F9}", "\u0646\u0638\u0627\u0641\u0629"], ["sec", "\u{1F482}", "\u0623\u0645\u0646"]];
   var SCREEN = { admin: "admin", kitchen: "kitchen", barista: "barista", cashier: "cashier", waiter: "waiter", inventory: "inventory", floor: "floor", chef: "kitchen", grill: "kitchen", shawarma: "kitchen", pizza: "kitchen", fryer: "kitchen", pastry: "kitchen", prep: "kitchen", host: "waiter", runner: "waiter", busser: "waiter", dcoord: "cashier", driver: "driver", store: "inventory", purch: "inventory", acct: "acct", mkt: "mkt", cs: "cs", dish: "shift", clean: "shift", sec: "shift" };
   var roleName = (r) => r === "admin" ? "\u0625\u062F\u0627\u0631\u0629" : roles.find((x2) => x2[0] === r)[2];
@@ -17123,6 +17124,7 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
   ]);
   function StaffApp(p) {
     const [exps, setExps] = (0, import_react35.useState)(seedExps);
+    expSink = (e3) => setExps((l2) => [e3, ...l2]);
     const [me3, setMe] = (0, import_react35.useState)(null);
     const [mode, setMode] = (0, import_react35.useState)("staff");
     const [kind, setKind] = (0, import_react35.useState)("platform");
@@ -17823,17 +17825,30 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
     const [qt2, setQt] = (0, import_react35.useState)("");
     const [mn2, setMn] = (0, import_react35.useState)("");
     const [msg, setMsg] = (0, import_react35.useState)("");
+    const [pr2, setPr] = (0, import_react35.useState)("");
+    const [rp, setRp] = (0, import_react35.useState)("");
     const addItem = () => {
       const q3 = Number(toEnD(qt2)) || 0;
       const m = Number(toEnD(mn2)) || 0;
       if (nm.trim().length < 2 || q3 <= 0) return setMsg("\u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0635\u0646\u0641 \u0648\u0643\u0645\u064A\u0629 \u0623\u0643\u0628\u0631 \u0645\u0646 \u0635\u0641\u0631.");
       setStock((st3) => [...st3, { id: "n" + Date.now(), r, name: nm.trim(), unit: un, qty: q3, min: m || Math.max(1, Math.round(q3 / 3)) }]);
-      setMsg(`\u0627\u062A\u0636\u0627\u0641 "${nm.trim()}" \u0644\u0644\u0645\u062E\u0632\u0648\u0646.`);
+      const pv = Number(toEnD(pr2)) || 0;
+      if (pv > 0 && expSink) expSink({ id: "e" + Date.now(), r, date: iso(/* @__PURE__ */ new Date()), cat: "\u062E\u0627\u0645\u0627\u062A", note: "\u0634\u0631\u0627\u0621 " + nm.trim() + " (" + q3 + " " + un + ")", amt: pv });
+      setMsg(`\u0627\u062A\u0636\u0627\u0641 "${nm.trim()}" \u0644\u0644\u0645\u062E\u0632\u0648\u0646.${pv > 0 ? " \u0648\u0627\u062A\u0633\u062C\u0644\u062A " + pv + " \u062C\u0646\u064A\u0647 \u0641\u064A \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A." : ""}`);
       setNm("");
       setQt("");
       setMn("");
+      setPr("");
     };
-    const rec = (id2, n) => setStock((st3) => st3.map((x2) => x2.id === id2 ? { ...x2, qty: Math.max(0, x2.qty + n) } : x2));
+    const rec = (id2, n) => {
+      const pv = Number(toEnD(rp)) || 0;
+      const it3 = stock.find((x2) => x2.id === id2);
+      if (pv > 0 && expSink && it3) {
+        expSink({ id: "e" + Date.now(), r, date: iso(/* @__PURE__ */ new Date()), cat: "\u062E\u0627\u0645\u0627\u062A", note: "\u0627\u0633\u062A\u0644\u0627\u0645 " + it3.name + " (" + n + " " + it3.unit + ")", amt: pv });
+        setRp("");
+      }
+      setStock((st3) => st3.map((x2) => x2.id === id2 ? { ...x2, qty: Math.max(0, x2.qty + n) } : x2));
+    };
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
       low.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-warn", children: [
         "\u26A0\uFE0F \u062A\u0646\u0628\u064A\u0647 \u0646\u0642\u0635 \u0645\u062E\u0632\u0648\u0646: ",
@@ -17847,6 +17862,10 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
           " \u062A\u0646\u0628\u064A\u0647"
         ] })
       ] }),
+      edit && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-card rs-soft", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u{1F4B0} \u0633\u0639\u0631 \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A): \u0627\u0643\u062A\u0628\u0647 \u0642\u0628\u0644 \u0645\u0627 \u062A\u062F\u0648\u0633 \u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0648\u0628\u064A\u062A\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { inputMode: "numeric", value: rp, onChange: (e3) => setRp(e3.target.value), placeholder: "\u0627\u0644\u0633\u0639\u0631 \u0628\u0627\u0644\u062C\u0646\u064A\u0647" })
+      ] }) }),
       /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
         stock.map((s) => {
           const isLow = s.qty <= s.min;
@@ -17887,6 +17906,10 @@ ${net > 0 ? "\u0627\u0644\u0623\u062F\u0627\u0621 \u0643\u0648\u064A\u0633." : "
               setQt(e3.target.value);
               setMsg("");
             }, placeholder: "\u0645\u062B\u0644\u0627\u064B: 20" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u{1F4B0} \u0633\u0639\u0631 \u0627\u0644\u0634\u0631\u0627\u0621 \u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A (\u0627\u062E\u062A\u064A\u0627\u0631\u064A\u060C \u0628\u064A\u062A\u0633\u062C\u0644 \u0641\u064A \u0627\u0644\u0645\u0635\u0631\u0648\u0641\u0627\u062A)" }),
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { inputMode: "numeric", value: pr2, onChange: (e3) => setPr(e3.target.value), placeholder: "\u0645\u062B\u0644\u0627\u064B: 450" })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
             /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u062D\u062F \u0627\u0644\u062A\u0646\u0628\u064A\u0647 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
@@ -18611,6 +18634,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", disabled: true, children: "\uFF0B \u0625\u0636\u0627\u0641\u0629 \u0643\u0627\u0645\u064A\u0631\u0627 (\u0631\u0627\u0628\u0637 RTSP) \xB7 \u0642\u0631\u064A\u0628\u064B\u0627" })
     ] });
   }
+  var ROLE_GROUPS = [["\u{1F373} \u0645\u0637\u0628\u062E", ["kitchen", "chef", "grill", "shawarma", "pizza", "fryer", "pastry", "prep", "barista"]], ["\u{1F6CE}\uFE0F \u0635\u0627\u0644\u0629", ["waiter", "host", "runner", "busser", "floor"]], ["\u{1F4B5} \u0643\u0627\u0634\u064A\u0631 \u0648\u062A\u0648\u0635\u064A\u0644", ["cashier", "dcoord", "driver"]], ["\u{1F4E6} \u0645\u062E\u0632\u0646 \u0648\u0645\u0634\u062A\u0631\u064A\u0627\u062A", ["inventory", "store", "purch"]], ["\u{1F9EE} \u0625\u062F\u0627\u0631\u0629 \u0648\u062A\u0633\u0648\u064A\u0642", ["acct", "mkt", "cs"]], ["\u{1F9F9} \u062E\u062F\u0645\u0627\u062A", ["dish", "clean", "sec"]]];
   function StaffPage({ staff: all, setStaff: setStaffRaw, scope, ask, lockBr, logins }) {
     const setStaff = setStaffRaw;
     const staffAll = all.filter((x2) => (x2.r ?? "") === (scope ?? ""));
@@ -18638,6 +18662,7 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: cur === "*" ? "is-on" : "", onClick: () => set("*"), children: "\u{1F310} \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639" })
       ] })
     ] });
+    const [phoneN, setPhoneN] = (0, import_react35.useState)("");
     const [name, setName] = (0, import_react35.useState)("");
     const [sel, setSel] = (0, import_react35.useState)([]);
     const [msg, setMsg] = (0, import_react35.useState)("");
@@ -18654,6 +18679,17 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
       if (l2.length === 0) return;
       setStaff((a) => a.map((x2) => x2.id === id2 ? { ...x2, role: l2[0], extra: l2.slice(1) } : x2));
     };
+    const pickRoles = (cur, on2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(import_jsx_runtime30.Fragment, { children: ROLE_GROUPS.map(([g, ks2]) => {
+      const l2 = allowed.filter(([k3]) => ks2.includes(k3));
+      return l2.length ? /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: g }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: l2.map(([k3, ic2, lb]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", className: cur.includes(k3) ? "is-on" : "", onClick: () => on2(k3), children: [
+          ic2,
+          " ",
+          lb
+        ] }, k3)) })
+      ] }, g) : null;
+    }) });
     const uncovered = allowed.filter(([k3]) => !staff.some((x2) => x2.role === k3 || x2.extra?.includes(k3)));
     return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("h2", { className: "rs-h", children: [
@@ -18680,74 +18716,80 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: '\u0627\u0644\u0645\u0627\u0644\u0643 \u0628\u064A\u0648\u0632\u0651\u0639 \u0627\u0644\u0634\u063A\u0644 \u0639\u0644\u0649 \u0645\u0648\u0638\u0641\u064A\u0646\u0647 \u062C\u0648\u0647 \u0627\u0644\u062D\u062F \u062F\u0647. \u0627\u0644\u0645\u0648\u0638\u0641 \u0628\u064A\u0634\u0648\u0641 \u0645\u0637\u0639\u0645\u0647 \u0628\u0633 (\u0648\u0641\u064A \u0627\u0644\u0645\u0637\u0627\u0639\u0645 \u0627\u0644\u0644\u064A \u0644\u0647\u0627 \u0641\u0631\u0648\u0639: \u0641\u0631\u0639\u0647 \u0628\u0633 \u0625\u0644\u0627 \u0644\u0648 \u0627\u062F\u064A\u062A\u0647 "\u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639")\u060C \u0648\u0644\u0648 \u0645\u0639\u0627\u0647 \u0623\u0643\u062A\u0631 \u0645\u0646 \u062F\u0648\u0631 \u0628\u064A\u0634\u0648\u0641 \u062A\u0628\u0648\u064A\u0628 \u0644\u0643\u0644 \u062F\u0648\u0631. (\u0627\u0644\u062A\u062C\u0631\u0628\u0629 \u0628\u062A\u0639\u0631\u0636 \u0627\u0644\u0631\u0642\u0645\u060C \u0641\u064A \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u062D\u0642\u064A\u0642\u064A\u0629 \u0628\u064A\u062A\u062E\u0632\u0646 \u0645\u0634\u0641\u0651\u0631.)' }),
-      roles.map(([k3, ic2, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("b", { children: [
-          ic2,
-          " ",
-          l2
+          "\u{1F465} \u0627\u0644\u0645\u0648\u0638\u0641\u064A\u0646 (",
+          staff.length,
+          ")"
         ] }),
-        staff.filter((s) => s.role === k3).map((s) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-line", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
-              s.name,
-              " \xB7 ",
-              s.role === "admin" ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: s.br ? "\u0645\u062F\u064A\u0631 \u0641\u0631\u0639" : "\u0645\u062F\u064A\u0631 \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639" }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u2022\u2022\u2022\u2022\u2022\u2022" }),
-              " ",
-              brTag(s),
-              s.extra && s.extra.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+        staff.map((s) => {
+          const k3 = s.role;
+          return /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-line", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-row", style: { marginTop: 0 }, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { children: [
+                s.name,
+                " \xB7 ",
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-tag", children: [
+                  roleIcon(s.role),
+                  " ",
+                  roleName(s.role) === "\u0625\u062F\u0627\u0631\u0629" ? "\u0625\u062F\u0627\u0631\u0629" : roleName(s.role)
+                ] }),
+                " \xB7 ",
+                s.role === "admin" ? /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: s.br ? "\u0645\u062F\u064A\u0631 \u0641\u0631\u0639" : "\u0645\u062F\u064A\u0631 \u0643\u0644 \u0627\u0644\u0641\u0631\u0648\u0639" }) : /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u2022\u2022\u2022\u2022\u2022\u2022" }),
                 " ",
-                s.extra.map((x2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-tag", children: [
-                  "+ ",
-                  roleName(x2)
-                ] }, x2))
+                brTag(s),
+                s.extra && s.extra.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+                  " ",
+                  s.extra.map((x2) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-tag", children: [
+                    "+ ",
+                    roleName(x2)
+                  ] }, x2))
+                ] })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-acts", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => setLg(lg === s.id ? null : s.id), children: "\u{1F558} \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644" }),
+                (k3 !== "admin" || !!s.br) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
+                  setEdit(edit === s.id ? null : s.id);
+                  setMsg("");
+                }, children: "\u062A\u0639\u062F\u064A\u0644" }),
+                !(k3 === "admin" && !s.br) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
+                  const run = () => {
+                    setStaff((a) => a.filter((x2) => x2.id !== s.id));
+                    return "\u0627\u062A\u062D\u0630\u0641 \u0627\u0644\u0645\u0648\u0638\u0641";
+                  };
+                  if (ask && scope) {
+                    changeReqs.unshift({ id: "c" + Date.now(), r: scope, text: `\u062D\u0630\u0641 \u0627\u0644\u0645\u0648\u0638\u0641 ${s.name}`, status: "pending", ts: "\u062F\u0644\u0648\u0642\u062A\u064A", run });
+                    setMsg("\u{1F4E8} \u0627\u062A\u0628\u0639\u062A \u0637\u0644\u0628 \u062D\u0630\u0641 \u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0635\u0629 \u0648\u0647\u064A\u062A\u0646\u0641\u0630 \u0628\u0639\u062F \u0645\u0648\u0627\u0641\u0642\u062A\u0647\u0627");
+                  } else run();
+                }, children: "\u062D\u0630\u0641" })
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("span", { className: "rs-acts", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => setLg(lg === s.id ? null : s.id), children: "\u{1F558} \u0633\u062C\u0644 \u0627\u0644\u062F\u062E\u0648\u0644" }),
-              (k3 !== "admin" || !!s.br) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
-                setEdit(edit === s.id ? null : s.id);
+            lg === s.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(LoginLog, { list: (logins ?? []).filter((l2) => l2.sid === s.id) }),
+            edit === s.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
+              brs.length > 0 && brChips(s.allBr ? "*" : s.br ?? "", (v) => setStaff((a) => a.map((x2) => x2.id === s.id ? { ...x2, br: v === "*" ? void 0 : v, allBr: v === "*" } : x2))),
+              s.role !== "admin" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0623\u062F\u0648\u0627\u0631" }),
+                /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips" }),
+                pickRoles([s.role, ...s.extra ?? []], (r) => setRoles(s.id, tog([s.role, ...s.extra ?? []], r)))
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
+                const n = gen();
+                setStaff((a) => a.map((x2) => x2.id === s.id ? { ...x2, pin: n } : x2));
+                setEdit(null);
+                setCred(`\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0627\u0644\u062C\u062F\u064A\u062F \u0644\u0640 ${s.name}: ${n}`);
                 setMsg("");
-              }, children: "\u062A\u0639\u062F\u064A\u0644" }),
-              !(k3 === "admin" && !s.br) && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
-                const run = () => {
-                  setStaff((a) => a.filter((x2) => x2.id !== s.id));
-                  return "\u0627\u062A\u062D\u0630\u0641 \u0627\u0644\u0645\u0648\u0638\u0641";
-                };
-                if (ask && scope) {
-                  changeReqs.unshift({ id: "c" + Date.now(), r: scope, text: `\u062D\u0630\u0641 \u0627\u0644\u0645\u0648\u0638\u0641 ${s.name}`, status: "pending", ts: "\u062F\u0644\u0648\u0642\u062A\u064A", run });
-                  setMsg("\u{1F4E8} \u0627\u062A\u0628\u0639\u062A \u0637\u0644\u0628 \u062D\u0630\u0641 \u0644\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u0646\u0635\u0629 \u0648\u0647\u064A\u062A\u0646\u0641\u0630 \u0628\u0639\u062F \u0645\u0648\u0627\u0641\u0642\u062A\u0647\u0627");
-                } else run();
-              }, children: "\u062D\u0630\u0641" })
+              }, children: "\u{1F504} \u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A" })
             ] })
-          ] }),
-          lg === s.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)(LoginLog, { list: (logins ?? []).filter((l3) => l3.sid === s.id) }),
-          edit === s.id && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { children: [
-            brs.length > 0 && brChips(s.allBr ? "*" : s.br ?? "", (v) => setStaff((a) => a.map((x2) => x2.id === s.id ? { ...x2, br: v === "*" ? void 0 : v, allBr: v === "*" } : x2))),
-            s.role !== "admin" && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)(import_jsx_runtime30.Fragment, { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0623\u062F\u0648\u0627\u0631" }),
-              /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: allowed.map(([r, i2, l22]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", className: s.role === r || s.extra?.includes(r) ? "is-on" : "", onClick: () => setRoles(s.id, tog([s.role, ...s.extra ?? []], r)), children: [
-                i2,
-                " ",
-                l22
-              ] }, r)) })
-            ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-ghost", onClick: () => {
-              const n = gen();
-              setStaff((a) => a.map((x2) => x2.id === s.id ? { ...x2, pin: n } : x2));
-              setEdit(null);
-              setCred(`\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0627\u0644\u062C\u062F\u064A\u062F \u0644\u0640 ${s.name}: ${n}`);
-              setMsg("");
-            }, children: "\u{1F504} \u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A" })
-          ] })
-        ] }, s.id))
-      ] }, k3)),
+          ] }, s.id);
+        })
+      ] }),
       cred && /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-sms", children: [
         "\u{1F511} ",
         cred,
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0628\u064A\u0638\u0647\u0631 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629. \u0633\u0644\u0651\u0645\u0647 \u0644\u0644\u0645\u0648\u0638\u0641." })
       ] }),
       msg && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-warn", children: msg }),
-      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0638\u0641" }),
+      /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("h2", { className: "rs-h", children: "\u2795 \u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0638\u0641 (\u0627\u062E\u062A\u0627\u0631 \u0648\u0636\u064A\u0641)" }),
       /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-card", children: full ? /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("div", { className: "rs-warn", children: [
         "\u0648\u0635\u0644\u062A \u0644\u0644\u062D\u062F \u0627\u0644\u0623\u0642\u0635\u0649 (",
         pm.staffMax,
@@ -18757,14 +18799,14 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0627\u0644\u0627\u0633\u0645" }),
           /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { value: name, onChange: (e3) => setName(e3.target.value), placeholder: "\u0627\u0633\u0645 \u0627\u0644\u0645\u0648\u0638\u0641" })
         ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("label", { className: "rs-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("span", { className: "rs-mut", children: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("input", { inputMode: "numeric", dir: "ltr", value: phoneN, onChange: (e3) => setPhoneN(e3.target.value), placeholder: "01xxxxxxxxx" })
+        ] }),
         brs.length > 0 && brChips(nb, setNb),
         brs.length > 0 && nb && nb !== "*" && !lockBr && /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: mgr ? "is-on" : "", onClick: () => setMgr(!mgr), children: "\u{1F454} \u0645\u062F\u064A\u0631 \u0627\u0644\u0641\u0631\u0639 (\u0644\u0648\u062D\u0629 \u0643\u0627\u0645\u0644\u0629 \u0644\u0644\u0641\u0631\u0639 \u062F\u0647 \u0628\u0633)" }) }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0623\u062F\u0648\u0627\u0631 (\u0627\u062E\u062A\u0627\u0631 \u062F\u0648\u0631 \u0623\u0648 \u0623\u0643\u062A\u0631\u060C \u0627\u0644\u0623\u0648\u0644 \u0647\u0648 \u0627\u0644\u0623\u0633\u0627\u0633\u064A)" }),
-        /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-chips", children: allowed.map(([k3, ic2, l2]) => /* @__PURE__ */ (0, import_jsx_runtime30.jsxs)("button", { type: "button", className: sel.includes(k3) ? "is-on" : "", onClick: () => setSel(tog(sel, k3)), children: [
-          ic2,
-          " ",
-          l2
-        ] }, k3)) }),
+        pickRoles(sel, (k3) => setSel(tog(sel, k3))),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("div", { className: "rs-mut", children: "\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0627\u0644\u0634\u062E\u0635\u064A (6 \u0623\u0631\u0642\u0627\u0645\u060C \u063A\u064A\u0631 \u0645\u0643\u0631\u0631 \u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645) \u0628\u064A\u062A\u0648\u0644\u0651\u062F \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F \u0627\u0644\u0625\u0636\u0627\u0641\u0629." }),
         /* @__PURE__ */ (0, import_jsx_runtime30.jsx)("button", { type: "button", className: "rs-main", onClick: () => {
           if (name.trim().length < 2) return setMsg("\u0627\u0643\u062A\u0628 \u0627\u0644\u0627\u0633\u0645");
@@ -18773,10 +18815,11 @@ ${o.lines.map((l2) => `${l2.n} \xD7 ${l2.q}`).join("\u060C ")}
           const nmS = name.trim(), roleS = mgr && nb !== "*" ? "admin" : sel[0], extraS = mgr ? [] : sel.slice(1), nbS = nb, selS = sel;
           const run = () => {
             const pn = gen();
-            setStaff((a) => [...a, { id: "s" + Date.now(), name: nmS, role: roleS, extra: extraS, pin: pn, r: scope, ...brs.length ? nbS === "*" ? { allBr: true } : { br: nbS } : {} }]);
+            setStaff((a) => [...a, { id: "s" + Date.now(), name: nmS, role: roleS, extra: extraS, pin: pn, r: scope, ...phoneN.trim() ? { phone: toEnD(phoneN).trim() } : {}, ...brs.length ? nbS === "*" ? { allBr: true } : { br: nbS } : {} }]);
             return `\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064A \u0644\u0644\u0645\u0648\u0638\u0641 ${nmS}: ${pn} (\u064A\u062F\u062E\u0644 \u0628\u0631\u0642\u0645 \u0627\u0644\u0645\u0637\u0639\u0645 ${scope ? rOf(scope).code ?? "" : "YM-1001"})`;
           };
           setName("");
+          setPhoneN("");
           setSel([]);
           setNb("");
           setMgr(false);
