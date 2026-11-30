@@ -8,5 +8,5 @@
 window.instinctFile={initialRoute:'/',route:function(){},asset:function(u){return u},request:function(){return Promise.resolve({status:'unavailable'})}};
 </script>
 </head><body><div id="root"></div>
-<script src="./app-customer.js"></script>
+<script>(async function(){var P=['43-q00','38-q01','39-q02','40-q03','44-q04','45-q05','47-q06','48-q07','49-q08','50-q09','51-q10','53-q11'];var b=await Promise.all(P.map(function(n){return fetch('./'+n).then(function(r){return r.arrayBuffer()})}));var L=0;b.forEach(function(x){L+=x.byteLength});var t=new Uint8Array(L),o=0;b.forEach(function(x){t.set(new Uint8Array(x),o);o+=x.byteLength});var s=new Blob([t]).stream().pipeThrough(new DecompressionStream('gzip'));var c=await new Response(s).text();var e=document.createElement('script');e.textContent=c;document.body.appendChild(e)})();</script>
 </body></html>
